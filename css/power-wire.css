@@ -1,0 +1,827 @@
+/* 正式剧情小游戏：S03 电梯备用电源接线 */
+#interact-veil.power-wire-session {
+  display: flex;
+  background: #020203;
+}
+
+#interact-veil.power-wire-session #interact-box {
+  position: absolute;
+  inset: 0;
+  /* Keep the artwork and hit targets on the same full-size portrait canvas.
+     The later portrait modal rule otherwise limits this box to 540px. */
+  width: 100% !important;
+  max-width: none !important;
+  height: 100% !important;
+  max-height: none !important;
+  padding: 0;
+  overflow: hidden !important;
+  border: 0;
+  background: #030304;
+  box-shadow: none;
+}
+
+.power-wire-game {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  color: rgba(225, 222, 211, 0.92);
+  opacity: 0;
+  transition: opacity 0.42s ease;
+  isolation: isolate;
+}
+
+.power-wire-game[hidden] {
+  display: none;
+}
+
+.power-wire-game.is-ready {
+  opacity: 1;
+}
+
+.power-wire-art,
+.power-wire-shade,
+#power-wire-canvas,
+.power-wire-board {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.power-wire-art {
+  z-index: 0;
+  display: block;
+  object-fit: cover;
+  filter: brightness(0.82) saturate(0.72) contrast(1.06);
+  transform: scale(1.002);
+}
+
+.power-wire-shade {
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.34), transparent 17%, transparent 77%, rgba(0, 0, 0, 0.48)),
+    radial-gradient(ellipse 72% 72% at 50% 45%, transparent 44%, rgba(0, 0, 0, 0.58) 100%);
+}
+
+#power-wire-canvas {
+  z-index: 2;
+  pointer-events: none;
+}
+
+.power-wire-board {
+  z-index: 3;
+  touch-action: none;
+  user-select: none;
+}
+
+.power-wire-clues {
+  position: absolute;
+  z-index: 1;
+  top: 34.5%;
+  left: 49.7%;
+  width: min(47%, 620px);
+  transform: translateX(-50%);
+  padding: clamp(7px, 1.35vmin, 13px) clamp(10px, 1.7vw, 21px);
+  border: 1px solid rgba(145, 138, 121, 0.18);
+  background:
+    linear-gradient(90deg, rgba(13, 13, 13, 0.32), rgba(26, 24, 21, 0.63), rgba(13, 13, 13, 0.32));
+  color: rgba(180, 177, 165, 0.72);
+  text-shadow: 0 2px 5px #000;
+  pointer-events: none;
+}
+
+.power-wire-clues > span {
+  display: block;
+  margin-bottom: clamp(3px, 0.6vmin, 6px);
+  color: rgba(187, 157, 99, 0.74);
+  font-size: clamp(8px, 1.25vmin, 11px);
+  letter-spacing: 0.2em;
+}
+
+.power-wire-clues ol {
+  display: grid;
+  gap: clamp(2px, 0.42vmin, 4px);
+  margin: 0;
+  padding-left: 1.55em;
+  font-size: clamp(9px, 1.48vmin, 13px);
+  line-height: 1.35;
+  letter-spacing: 0.05em;
+}
+
+.power-wire-hud {
+  position: absolute;
+  z-index: 5;
+  top: clamp(14px, 4.2%, 38px);
+  left: clamp(18px, 3.8%, 58px);
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(10px, 1.8vw, 22px);
+  pointer-events: none;
+  text-shadow: 0 2px 5px #000, 0 0 12px #000;
+}
+
+.power-wire-hud-copy {
+  padding-left: clamp(9px, 1vw, 14px);
+  border-left: 2px solid rgba(160, 56, 48, 0.7);
+}
+
+.power-wire-hud span {
+  display: block;
+  color: rgba(184, 162, 109, 0.78);
+  font-size: clamp(8px, 1.25vmin, 11px);
+  letter-spacing: 0.22em;
+}
+
+.power-wire-hud h2 {
+  margin-top: 3px;
+  font-family: "FZKai-Z03", "STKaiti", "KaiTi", serif;
+  font-size: clamp(15px, 2.9vmin, 27px);
+  font-weight: 500;
+  letter-spacing: 0.13em;
+}
+
+#power-wire-progress {
+  margin-top: 2px;
+  color: rgba(202, 202, 193, 0.7);
+  font-family: Georgia, serif;
+  font-size: clamp(11px, 1.9vmin, 17px);
+  white-space: nowrap;
+}
+
+.power-wire-socket,
+.power-wire-plug,
+#power-wire-breaker {
+  position: absolute;
+  z-index: 4;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: rgba(221, 217, 203, 0.72);
+  font-family: Georgia, "STSong", serif;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.power-wire-socket {
+  top: 23.2%;
+  width: clamp(50px, 11vmin, 96px);
+  height: clamp(50px, 11vmin, 96px);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+}
+
+.power-wire-socket::before {
+  content: "";
+  position: absolute;
+  inset: 4%;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+}
+
+.power-wire-socket b,
+.power-wire-plug b {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: clamp(10px, 1.65vmin, 15px);
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-shadow: 0 2px 5px #000, 0 0 9px #000;
+  pointer-events: none;
+}
+
+.power-wire-socket b {
+  top: 102%;
+}
+
+.power-wire-socket small {
+  position: absolute;
+  top: 124%;
+  left: 50%;
+  transform: translateX(-50%);
+  color: rgba(142, 143, 136, 0.72);
+  font-size: clamp(7px, 1.18vmin, 10px);
+  letter-spacing: 0.12em;
+  text-shadow: 0 2px 5px #000;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.power-wire-plug {
+  top: 60.6%;
+  width: clamp(50px, 10.5vmin, 92px);
+  height: 22%;
+  transform: translateX(-50%);
+  border-radius: 24px;
+  cursor: grab;
+}
+
+.power-wire-plug:active {
+  cursor: grabbing;
+}
+
+.power-wire-plug::before {
+  content: "";
+  position: absolute;
+  top: -4%;
+  left: 50%;
+  width: clamp(42px, 8.2vmin, 72px);
+  height: clamp(42px, 8.2vmin, 72px);
+  transform: translateX(-50%);
+  border: 1px solid transparent;
+  border-radius: 50%;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+}
+
+.power-wire-plug b {
+  top: 74%;
+}
+
+.power-wire-anchor {
+  position: absolute;
+  top: 2%;
+  left: 50%;
+  width: 2px;
+  height: 2px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.power-wire-socket:hover::before,
+.power-wire-socket:focus-visible::before,
+.power-wire-socket.is-target::before,
+.power-wire-plug:hover::before,
+.power-wire-plug:focus-visible::before,
+.power-wire-plug.is-selected::before {
+  border-color: rgba(194, 166, 104, 0.76);
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.52), 0 0 18px rgba(192, 157, 82, 0.42);
+  transform: scale(1.04);
+}
+
+.power-wire-socket:focus-visible,
+.power-wire-plug:focus-visible,
+#power-wire-breaker:focus-visible {
+  outline: 1px solid rgba(222, 202, 151, 0.92);
+  outline-offset: 4px;
+}
+
+.power-wire-socket.is-connected::before,
+.power-wire-plug.is-connected::before {
+  border-color: rgba(190, 159, 91, 0.82);
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.55), 0 0 18px rgba(174, 133, 58, 0.42);
+}
+
+.power-wire-socket.is-connected b,
+.power-wire-plug.is-connected b {
+  color: rgba(218, 193, 136, 0.92);
+}
+
+.power-wire-socket.is-locked::before,
+.power-wire-plug.is-locked::before {
+  border-color: rgba(111, 154, 121, 0.92);
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.55), 0 0 22px rgba(95, 146, 108, 0.52);
+}
+
+.power-wire-socket.is-locked b,
+.power-wire-plug.is-locked b,
+.power-wire-socket.is-locked small {
+  color: rgba(157, 190, 165, 0.92);
+}
+
+.power-wire-socket.is-wrong::before {
+  border-color: rgba(176, 58, 58, 0.96);
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.6), 0 0 28px rgba(176, 42, 42, 0.72);
+  animation: power-wire-reject 0.16s linear 2;
+}
+
+@keyframes power-wire-reject {
+  0%,
+  100% { transform: translateX(0); }
+  50% { transform: translateX(4px); }
+}
+
+#power-wire-breaker {
+  left: 67.1%;
+  top: 50.4%;
+  width: 14.2%;
+  height: 37.4%;
+  cursor: not-allowed;
+}
+
+#power-wire-breaker::before {
+  content: "";
+  position: absolute;
+  inset: 2%;
+  border: 1px solid transparent;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+#power-wire-breaker span {
+  position: absolute;
+  right: 5%;
+  bottom: -1.4em;
+  color: rgba(166, 164, 155, 0.62);
+  font-size: clamp(9px, 1.5vmin, 13px);
+  letter-spacing: 0.18em;
+  text-shadow: 0 2px 5px #000, 0 0 8px #000;
+  white-space: nowrap;
+}
+
+#power-wire-breaker:not(:disabled) {
+  cursor: pointer;
+}
+
+#power-wire-breaker:not(:disabled)::before {
+  border-color: rgba(162, 57, 49, 0.72);
+  box-shadow: inset 0 0 20px rgba(122, 32, 32, 0.16), 0 0 24px rgba(122, 32, 32, 0.34);
+  animation: power-breaker-ready 1.2s ease-in-out infinite;
+}
+
+#power-wire-breaker:not(:disabled) span {
+  color: rgba(215, 188, 126, 0.9);
+}
+
+@keyframes power-breaker-ready {
+  0%,
+  100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
+.power-wire-footer {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  bottom: clamp(12px, 2.8%, 26px);
+  width: min(76%, 720px);
+  transform: translateX(-50%);
+  text-align: center;
+  pointer-events: none;
+}
+
+#power-wire-status {
+  display: inline-block;
+  padding: clamp(5px, 1vmin, 9px) clamp(10px, 2vw, 20px);
+  color: rgba(205, 204, 194, 0.78);
+  font-size: clamp(10px, 1.75vmin, 15px);
+  letter-spacing: 0.1em;
+  line-height: 1.35;
+  text-shadow: 0 2px 5px #000;
+  background: linear-gradient(90deg, transparent, rgba(3, 3, 4, 0.78) 18%, rgba(3, 3, 4, 0.78) 82%, transparent);
+}
+
+.power-wire-game.is-online .power-wire-art {
+  filter: brightness(1.04) saturate(0.84) contrast(1.02);
+  transition: filter 0.48s ease;
+}
+
+.power-wire-game.is-online::after {
+  content: "";
+  position: absolute;
+  z-index: 8;
+  inset: 0;
+  pointer-events: none;
+  background: rgba(218, 223, 207, 0.82);
+  animation: power-wire-flash 0.72s ease-out forwards;
+}
+
+@keyframes power-wire-flash {
+  0% { opacity: 0; }
+  14% { opacity: 0.82; }
+  34% { opacity: 0.08; }
+  54% { opacity: 0.48; }
+  100% { opacity: 0; }
+}
+
+@media (max-height: 440px) and (orientation: landscape) {
+  .power-wire-hud {
+    top: 12px;
+    left: 16px;
+  }
+
+  .power-wire-hud-copy {
+    padding-left: 8px;
+  }
+
+  .power-wire-footer {
+    bottom: 7px;
+    width: 84%;
+  }
+
+  .power-wire-clues {
+    top: 35%;
+    width: 51%;
+    padding: 4px 9px;
+  }
+
+  .power-wire-clues > span {
+    margin-bottom: 2px;
+  }
+
+  .power-wire-clues ol {
+    gap: 1px;
+    font-size: 10px;
+    line-height: 1.22;
+  }
+
+  #power-wire-status {
+    padding: 4px 9px;
+  }
+
+  #power-wire-breaker span {
+    bottom: -1.05em;
+  }
+}
+
+/* 2026-07-28 正式美术版：与电梯场景统一的冷灰手绘配电箱。 */
+.power-wire-game {
+  --breaker-lift: 0;
+  background: #020203;
+}
+
+.power-wire-art {
+  object-position: center;
+  filter: brightness(1.07) saturate(.68) contrast(1.06);
+  opacity: 1;
+  transition: opacity .24s ease, filter .42s ease;
+}
+
+.power-wire-art-on {
+  z-index: 1;
+  opacity: var(--breaker-lift);
+  pointer-events: none;
+}
+
+.power-wire-game.is-online #power-wire-art {
+  opacity: 0;
+}
+
+.power-wire-game.is-online #power-wire-art-on {
+  opacity: 1;
+  filter: brightness(1.02) saturate(.72) contrast(1.06);
+}
+
+.power-wire-shade {
+  z-index: 2;
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, .12), transparent 19%, transparent 78%, rgba(0, 0, 0, .24)),
+    radial-gradient(ellipse 82% 82% at 50% 46%, transparent 57%, rgba(0, 0, 0, .32) 100%);
+}
+
+.power-wire-board {
+  z-index: 3;
+}
+
+#power-wire-canvas {
+  z-index: 2;
+}
+
+.power-wire-clues {
+  z-index: 3;
+  top: 37.7%;
+  left: 50.2%;
+  width: min(35.5%, 575px);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: rgba(220, 216, 201, .9);
+  text-shadow: 0 1px 2px #000, 0 0 5px rgba(0, 0, 0, .8);
+}
+
+.power-wire-clues > span {
+  margin: 0 0 clamp(3px, .55vmin, 6px);
+  color: rgba(224, 210, 179, .9);
+  font-family: "STSong", "Songti SC", serif;
+  font-size: clamp(14px, 1.65vmin, 16px);
+  font-weight: 700;
+  letter-spacing: .18em;
+}
+
+.power-wire-clues ol {
+  gap: clamp(1px, .25vmin, 3px);
+  padding-left: 1.55em;
+  font-family: "STSong", "Songti SC", serif;
+  font-size: clamp(14px, 1.65vmin, 17px);
+  line-height: 1.42;
+  letter-spacing: .025em;
+}
+
+.power-wire-hud {
+  top: clamp(14px, 3.1%, 30px);
+  left: clamp(16px, 2.7%, 46px);
+  display: block;
+  text-shadow: none;
+}
+
+.power-wire-hud-copy {
+  width: clamp(225px, 25vw, 360px);
+  padding: 0;
+  border: 0;
+}
+
+.power-wire-title-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: brightness(.84) saturate(.68) drop-shadow(0 5px 9px rgba(0, 0, 0, .88));
+}
+
+#power-wire-progress {
+  display: block;
+  margin: clamp(-5px, -.45vmin, -2px) 0 0 clamp(14px, 1.3vw, 22px);
+  color: rgba(190, 188, 178, .65);
+  font-family: "STSong", "Songti SC", serif;
+  font-size: clamp(9px, 1.32vmin, 13px);
+  letter-spacing: .1em;
+  text-shadow: 0 2px 4px #000, 0 0 8px #000;
+}
+
+.power-wire-socket::before,
+.power-wire-plug::before,
+.power-wire-socket:hover::before,
+.power-wire-socket:focus-visible::before,
+.power-wire-socket.is-target::before,
+.power-wire-plug:hover::before,
+.power-wire-plug:focus-visible::before,
+.power-wire-plug.is-selected::before,
+.power-wire-socket.is-connected::before,
+.power-wire-plug.is-connected::before,
+.power-wire-socket.is-locked::before,
+.power-wire-plug.is-locked::before,
+.power-wire-socket.is-wrong::before {
+  border-color: transparent;
+  box-shadow: none;
+  transform: none;
+  animation: none;
+}
+
+.power-wire-socket.is-connected b,
+.power-wire-plug.is-connected b {
+  color: rgba(205, 199, 181, .9);
+}
+
+.power-wire-socket.is-locked b,
+.power-wire-plug.is-locked b,
+.power-wire-socket.is-locked small {
+  color: rgba(170, 190, 174, .9);
+  text-shadow: 0 2px 5px #000, 0 0 8px rgba(118, 151, 124, .24);
+}
+
+.power-wire-socket.is-wrong b,
+.power-wire-socket.is-wrong small {
+  color: rgba(202, 100, 88, .96);
+  animation: power-wire-label-reject .16s linear 2;
+}
+
+@keyframes power-wire-label-reject {
+  0%,
+  100% { transform: translateX(-50%); }
+  50% { transform: translateX(calc(-50% + 4px)); }
+}
+
+#power-wire-breaker::before,
+#power-wire-breaker:not(:disabled)::before {
+  border: 0;
+  box-shadow: none;
+  animation: none;
+}
+
+#power-wire-breaker {
+  left: 67.2%;
+  top: 49.2%;
+  width: 15.2%;
+  height: 39.5%;
+  cursor: ns-resize;
+}
+
+#power-wire-breaker span {
+  right: 5%;
+  bottom: -.65em;
+  color: rgba(190, 184, 169, .72);
+  font-family: "STSong", "Songti SC", serif;
+  font-size: clamp(9px, 1.4vmin, 13px);
+  letter-spacing: .14em;
+  text-shadow: 0 2px 5px #000, 0 0 10px #000;
+}
+
+#power-wire-breaker:not(:disabled) span {
+  color: rgba(225, 213, 188, .9);
+}
+
+#power-wire-breaker[data-mode="power"] span {
+  color: rgba(185, 208, 189, .96);
+  animation: power-breaker-copy 1.25s ease-in-out infinite;
+}
+
+@keyframes power-breaker-copy {
+  0%,
+  100% { opacity: .62; }
+  50% { opacity: 1; }
+}
+
+.power-wire-footer {
+  bottom: clamp(12px, 2.5%, 25px);
+  width: min(82%, 860px);
+}
+
+#power-wire-status {
+  padding: 0;
+  background: none;
+  color: rgba(216, 210, 196, .84);
+  font-family: "STSong", "Songti SC", serif;
+  font-size: clamp(10px, 1.6vmin, 15px);
+  letter-spacing: .08em;
+  text-shadow: 0 2px 4px #000, 0 0 12px #000, 0 0 24px #000;
+}
+
+.power-wire-game.is-online::after {
+  background: rgba(218, 223, 207, .66);
+}
+
+body.reduce-flashing .power-wire-game.is-online::after {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .power-wire-art,
+  .power-wire-art-on {
+    transition: none;
+  }
+
+  #power-wire-breaker[data-mode="power"] span {
+    animation: none;
+  }
+}
+
+@media (max-height: 440px) and (orientation: landscape) {
+  .power-wire-hud {
+    top: 8px;
+    left: 12px;
+  }
+
+  .power-wire-hud-copy {
+    width: 210px;
+  }
+
+  #power-wire-progress {
+    margin-top: -6px;
+    font-size: 9px;
+  }
+
+  .power-wire-clues {
+    top: 35.5%;
+    width: 48%;
+  }
+
+  .power-wire-clues > span,
+  .power-wire-clues ol {
+    font-size: 14px;
+    line-height: 1.2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #power-wire-breaker:not(:disabled)::before,
+  .power-wire-socket.is-wrong::before,
+  .power-wire-game.is-online::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* 2026-07-30 portrait power-panel artwork and matching hit geometry. */
+.power-wire-game {
+  background: #020203;
+}
+
+.power-wire-art {
+  object-fit: cover;
+  object-position: center;
+  transform: none;
+  filter: brightness(.9) saturate(.72) contrast(1.06);
+}
+
+.power-wire-socket {
+  top: 20.7%;
+  width: clamp(48px, 14.2cqw, 78px);
+  height: clamp(48px, 14.2cqw, 78px);
+}
+
+.power-wire-socket b {
+  top: 101%;
+}
+
+.power-wire-socket small {
+  top: 122%;
+}
+
+.power-wire-plug {
+  top: 69%;
+  width: clamp(48px, 13.5cqw, 76px);
+  height: 29%;
+}
+
+.power-wire-plug::before {
+  top: -1%;
+  width: clamp(44px, 11.4cqw, 66px);
+  height: clamp(44px, 11.4cqw, 66px);
+}
+
+.power-wire-plug b {
+  top: -8%;
+}
+
+.power-wire-clues {
+  top: 34.9%;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 58%;
+  height: 24.1%;
+  padding: 0;
+}
+
+.power-wire-clues > span {
+  margin-bottom: clamp(5px, 1cqh, 9px);
+  font-size: clamp(12px, 3.2cqw, 16px);
+  letter-spacing: .14em;
+  text-align: center;
+}
+
+.power-wire-clues ol {
+  gap: clamp(4px, .7cqh, 7px);
+  padding-left: 1.45em;
+  font-size: clamp(11px, 2.8cqw, 15px);
+  line-height: 1.46;
+}
+
+#power-wire-breaker {
+  left: 72.2%;
+  top: 61.2%;
+  width: 18%;
+  height: 24%;
+}
+
+#power-wire-breaker span {
+  right: 0;
+  bottom: -1.2em;
+  font-size: clamp(9px, 2.4cqw, 12px);
+}
+
+.power-wire-hud {
+  top: max(18px, 3%);
+  left: max(16px, 5%);
+}
+
+.power-wire-hud-copy {
+  width: min(50cqw, 300px);
+}
+
+#power-wire-progress {
+  margin: -3px 0 0 12px;
+  font-size: clamp(9px, 2.5cqw, 12px);
+}
+
+.power-wire-footer {
+  bottom: max(11px, 1.8%);
+  width: 86%;
+}
+
+#power-wire-status {
+  font-size: clamp(10px, 2.7cqw, 14px);
+}
+
+/* Labels follow the actual socket and cable centers in the portrait artwork. */
+.power-wire-socket b,
+.power-wire-socket small,
+.power-wire-plug b {
+  font-family: "STSong", "Songti SC", "SimSun", serif;
+  font-weight: 700;
+  line-height: 1;
+  color: rgba(239, 229, 211, .96);
+  text-shadow:
+    0 1px 1px #000,
+    0 2px 5px #000,
+    0 0 9px rgba(0, 0, 0, .98);
+}
+
+.power-wire-socket b {
+  top: 97%;
+  font-size: clamp(14px, 3.4cqw, 18px);
+  letter-spacing: .04em;
+}
+
+.power-wire-socket small {
+  top: 116%;
+  font-size: clamp(13px, 3.2cqw, 17px);
+  letter-spacing: .08em;
+}
+
+.power-wire-plug b {
+  top: -3%;
+  font-size: clamp(16px, 3.8cqw, 20px);
+  letter-spacing: .03em;
+}

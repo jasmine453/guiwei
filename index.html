@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#050507">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/images/used/components/034.png">
+<title>诡味</title>
+  <script src="js/core/error-boundary.js?v=1"></script>
+  <script src="js/core/safe-dom.js?v=2"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='10' fill='%235f7a63' opacity='0.8'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23c9cfc6'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/app.min.css?v=36">
+<style>
+  #simple-loading {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: grid;
+    place-items: center;
+    background: #050507;
+    color: #c8c5ba;
+    font: 600 clamp(15px, 4vw, 18px)/1.5 "STSong", "Songti SC", "SimSun", serif;
+    letter-spacing: 0.12em;
+    transition: opacity 240ms ease;
+  }
+
+  #simple-loading.is-hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .simple-loading-copy {
+    display: inline-flex;
+    align-items: baseline;
+    min-width: 12.5em;
+    justify-content: center;
+    white-space: nowrap;
+    text-shadow: 0 1px 12px rgba(199, 196, 184, 0.13);
+  }
+
+  .simple-loading-dots {
+    color: #77776f;
+    letter-spacing: 0;
+  }
+
+  .simple-loading-progress {
+    display: inline-block;
+    min-width: 4ch;
+    margin-left: 0.08em;
+    color: #e1ded2;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
+    text-align: right;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #simple-loading { transition: none; }
+  }
+</style>
+
+<link rel="stylesheet" href="css/story-original-ui.css?v=7">
+</head>
+<body>
+
+<div
+  id="simple-loading"
+  role="progressbar"
+  aria-label="正在载入游戏"
+  aria-valuemin="0"
+  aria-valuemax="100"
+  aria-valuenow="0"
+>
+  <span class="simple-loading-copy" aria-hidden="true">
+    <span>载入中</span><span class="simple-loading-dots">……</span><output class="simple-loading-progress" data-loading-progress>0%</output>
+  </span>
+</div>
+  <script src="js/core/timing.js?v=2"></script>
+  <script src="js/core/preloader.js?v=16"></script>
+
+<div id="app">
+  <div id="stage">
+
+    <div id="intro-video-screen" aria-label="开场视频">
+      <video
+        id="intro-video"
+        muted
+        playsinline
+        preload="none"
+        disablepictureinpicture
+        controlslist="nodownload noplaybackrate nofullscreen"
+      >
+        <source src="assets/video/intro-first-4s.mp4?v=3" type="video/mp4">
+      </video>
+    </div>
+
+    <!-- 场景画布 -->
+    <div id="scene-holder"></div>
+
+    <!-- 嗅觉层 -->
+    <div id="smell-layer"></div>
+    <div id="echo-layer"></div>
+    <div id="brightness-overlay"></div>
+
+    <!-- 氛围特效 -->
+    <div class="fx-noise"></div>
+    <div class="fx-vignette"></div>
+    <div class="fx-flicker"></div>
+    <div id="redpulse"></div>
+    <div id="jumpflash"></div>
+
+    <!-- 顶栏 -->
+    <div id="topbar">
+      <div class="spacer"></div>
+      <button class="tool-btn topbar-note-button" id="btn-phone" title="札记" aria-label="打开札记">
+        <span class="topbar-note-label" aria-hidden="true">札记</span>
+      </button>
+      <button class="tool-btn topbar-settings-button" id="btn-menu-in" title="设置" aria-label="打开设置">
+        <span class="topbar-settings-icon" aria-hidden="true">&#9881;&#65038;</span>
+      </button>
+    </div>
+
+    <button class="tool-btn seal-btn image-tool smell-skill" id="btn-smell" title="闻（F）" aria-label="使用闻，按 F 或点击" aria-pressed="false" hidden>
+      <span class="tool-art tool-art-smell" aria-hidden="true"></span>
+      <span class="smell-key-hint" aria-hidden="true">F</span>
+      <span class="sr-only" id="smell-mode-status" aria-live="polite">闻技能待用</span>
+    </button>
+    <div id="smell-action-hint" role="status" aria-live="polite" hidden>
+      <strong>点击「闻」</strong>
+      <span>白色气味点击即可，其他颜色按住 3 秒</span>
+    </div>
+
+    <!-- 目标提示 -->
+    <div id="goal-hint" style="opacity:0"></div>
+    <div id="scene-action-hint" role="status" aria-live="polite" hidden>
+      <span>点击相应白色圆圈进行调查</span>
+    </div>
+    <div id="escape-countdown" role="status" aria-live="polite" aria-atomic="true" hidden>
+      <span>临近危险</span>
+      <b>—</b>
+      <small>留意现场变化</small>
+    </div>
+
+    <div id="causal-echo" role="status" aria-live="polite" aria-atomic="true">
+      <span class="causal-echo-kicker">选择已留下痕迹</span>
+      <strong id="causal-echo-text"></strong>
+      <small>已写入手机 · 因果记录</small>
+    </div>
+
+    <!-- 对白区 -->
+    <div id="dialog-zone">
+      <div id="dialog-box" class="hidden-box">
+        <img id="dialog-frame-art" data-asset-group="game" data-asset-src="assets/images/used/components/123.png?v=1" alt="" aria-hidden="true" draggable="false">
+        <div id="speaker"></div>
+        <div id="dialog-text"></div>
+        <button id="dialog-auto-toggle" type="button" aria-pressed="false">自动：关</button>
+        <button id="dialog-next" type="button" aria-label="继续对白">
+          <img data-asset-group="game" data-asset-src="assets/images/used/components/122.webp?v=1" alt="" aria-hidden="true" draggable="false">
+        </button>
+      </div>
+    </div>
+
+    <!-- 札记 Overlay -->
+    <div id="phone-veil" role="dialog" aria-modal="true" aria-hidden="true" aria-label="札记">
+      <div id="phone-shell">
+        <img id="phone-shell-art" data-asset-group="phone" data-asset-src="assets/images/used/components/054.webp?v=2" alt="" aria-hidden="true" draggable="false">
+        <div id="phone-screen"></div>
+        <div id="phone-tabs">
+          <button class="ptab on" data-tab="task">任务</button>
+          <button class="ptab" data-tab="rec">记录</button>
+          <button class="ptab" data-tab="death">回溯</button>
+          <button class="ptab" id="phone-close" style="flex:0.7;color:var(--ink-dim)">收起</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 来电 -->
+    <div id="call-veil" class="original-call" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="call-name">
+      <div id="call-card">
+        <div class="call-contact-mark" aria-hidden="true">来电</div>
+        <strong id="call-name">老板</strong>
+        <span id="call-num">已存联系人</span>
+        <div id="call-state" class="text-mode">来电中</div>
+        <div id="call-btns">
+          <button class="call-btn decline" id="call-decline" title="拒接并查看短信" aria-label="拒接并查看短信">
+            <img data-asset-group="phone" data-asset-src="assets/images/used/components/115.webp?v=1" alt="" draggable="false">
+          </button>
+          <button class="call-btn answer" id="call-answer" title="接听" aria-label="接听">
+            <img data-asset-group="phone" data-asset-src="assets/images/used/components/114.webp?v=1" alt="" draggable="false">
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- QTE -->
+    <div id="qte-veil" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="qte-prompt" aria-describedby="qte-mini-help" tabindex="-1">
+      <img id="qte-backdrop" alt="" aria-hidden="true" draggable="false">
+      <div id="qte-box">
+        <div id="qte-prompt"></div>
+        <div id="qte-story-art" aria-hidden="true">
+          <img id="qte-story-art-img" alt="" draggable="false">
+        </div>
+        <section id="qte-chase-board" hidden aria-label="地下车库逃生">
+          <header class="qte-chase-head">
+            <strong id="qte-chase-turn">第 1 步</strong>
+            <b id="qte-chase-timer">敌人先走</b>
+            <button id="qte-chase-restart" type="button" aria-label="重新开始车库追逐">重新开始</button>
+          </header>
+          <div id="qte-chase-map" role="group" aria-label="选择与叶源当前位置相连的节点">
+            <canvas id="qte-chase-lines" aria-hidden="true"></canvas>
+            <div id="qte-chase-nodes"></div>
+            <img id="qte-chase-player" class="qte-chase-token qte-chase-token-player" alt="叶源" draggable="false">
+            <img id="qte-chase-enemy" class="qte-chase-token qte-chase-token-enemy" alt="追击者" draggable="false">
+          </div>
+          <span class="qte-chase-objective">选择相连的亮起空心圆，抵达上方出口</span>
+          <div id="qte-chase-status" role="status" aria-live="polite"></div>
+        </section>
+        <div id="qte-ring-wrap">
+          <svg viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="46" fill="none" stroke="rgba(182,188,178,0.12)" stroke-width="4"/>
+            <circle id="qte-ring-fg" cx="50" cy="50" r="46" fill="none" stroke="#b03a3a" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+          <div id="qte-core">闪避</div>
+        </div>
+        <div id="qte-action-controls" aria-hidden="true">
+          <button class="qte-action-btn" data-qte-direction="left" type="button" aria-label="向左">
+            <img id="qte-action-left-img" alt="" draggable="false">
+            <span class="qte-action-key">A / ←</span>
+          </button>
+          <div id="qte-action-center">
+            <div id="qte-action-count" aria-live="polite"></div>
+            <button
+              id="qte-shake-start"
+              type="button"
+              aria-label="轻触开始反击；开始后左右摇动手机"
+              hidden
+            >
+              <img
+                id="qte-shake-cue-image"
+                data-asset-group="qte"
+                data-asset-src="assets/images/used/shake-counterattack/011.png"
+                alt=""
+                draggable="false"
+              >
+              <img
+                id="qte-shake-cue-copy"
+                data-asset-group="qte"
+                data-asset-src="assets/images/used/shake-counterattack/010.png"
+                alt=""
+                aria-hidden="true"
+                draggable="false"
+              >
+              <img
+                id="qte-shake-cue-desktop-copy"
+                data-asset-group="qte"
+                data-asset-src="assets/images/used/shake-counterattack/009.png"
+                alt=""
+                aria-hidden="true"
+                draggable="false"
+              >
+              <span id="qte-shake-cue-ripple" aria-hidden="true"></span>
+            </button>
+            <div id="qte-action-timer"><i></i></div>
+          </div>
+          <button class="qte-action-btn" data-qte-direction="right" type="button" aria-label="向右">
+            <img id="qte-action-right-img" alt="" draggable="false">
+            <span class="qte-action-key">D / →</span>
+          </button>
+        </div>
+        <div id="qte-slide-track"><div id="qte-slide-knob"></div></div>
+        <div id="qte-time-trace" role="progressbar" aria-label="剩余行动时间" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+          <span class="qte-safe-zone" aria-hidden="true"></span>
+          <i aria-hidden="true"></i>
+          <b aria-hidden="true"></b>
+        </div>
+        <div id="qte-mini-help" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <div id="interact-veil" role="dialog" aria-modal="true" aria-label="电梯备用电源接线" aria-hidden="true">
+      <div id="interact-box">
+        <section id="power-wire-game" class="power-wire-game" hidden tabindex="-1" aria-labelledby="power-wire-title" aria-describedby="power-wire-status">
+          <img
+            id="power-wire-art"
+            class="power-wire-art"
+            data-asset-group="qte"
+            data-asset-src="assets/images/used/scenes/026.webp?v=1"
+            alt="断电电梯内打开的旧式应急配电箱"
+            draggable="false"
+          >
+          <img
+            id="power-wire-art-on"
+            class="power-wire-art power-wire-art-on"
+            data-asset-group="qte"
+            data-asset-src="assets/images/used/scenes/026.webp?v=1"
+            alt=""
+            aria-hidden="true"
+            draggable="false"
+          >
+          <div class="power-wire-shade" aria-hidden="true"></div>
+
+          <div id="power-wire-board" class="power-wire-board" role="group" aria-label="四路备用电源接口">
+            <aside class="power-wire-clues" aria-label="三条检修记录">
+              <span>断电检修记录</span>
+              <ol>
+                <li>棕线 A 所接接口，位于「照明」与「制动」之间。</li>
+                <li>蓝灰线 D 与 A 相邻，且在 A 右侧。</li>
+                <li>冷青线 B 绝不接「照明」。</li>
+              </ol>
+            </aside>
+            <canvas id="power-wire-canvas" aria-hidden="true"></canvas>
+
+            <button class="power-wire-plug" type="button" data-plug="0" aria-label="下排线束A" aria-pressed="false" style="left:18.1%">
+              <span class="power-wire-anchor" aria-hidden="true"></span><b>A</b>
+            </button>
+            <button class="power-wire-plug" type="button" data-plug="1" aria-label="下排线束B" aria-pressed="false" style="left:34.1%">
+              <span class="power-wire-anchor" aria-hidden="true"></span><b>B</b>
+            </button>
+            <button class="power-wire-plug" type="button" data-plug="2" aria-label="下排线束C" aria-pressed="false" style="left:48.9%">
+              <span class="power-wire-anchor" aria-hidden="true"></span><b>C</b>
+            </button>
+            <button class="power-wire-plug" type="button" data-plug="3" aria-label="下排线束D" aria-pressed="false" style="left:63.1%">
+              <span class="power-wire-anchor" aria-hidden="true"></span><b>D</b>
+            </button>
+
+            <button class="power-wire-socket" type="button" data-socket="0" aria-label="上排接口Ⅰ，照明" style="left:20%"><b>Ⅰ</b><small>照明</small></button>
+            <button class="power-wire-socket" type="button" data-socket="1" aria-label="上排接口Ⅱ，门控" style="left:39.6%"><b>Ⅱ</b><small>门控</small></button>
+            <button class="power-wire-socket" type="button" data-socket="2" aria-label="上排接口Ⅲ，制动" style="left:59.4%"><b>Ⅲ</b><small>制动</small></button>
+            <button class="power-wire-socket" type="button" data-socket="3" aria-label="上排接口Ⅳ，曳引" style="left:79.9%"><b>Ⅳ</b><small>曳引</small></button>
+
+            <button id="power-wire-breaker" type="button" aria-label="检测回路或向上推总闸" disabled><span>等待接线</span></button>
+          </div>
+
+          <header class="power-wire-hud">
+            <div class="power-wire-hud-copy">
+              <img class="power-wire-title-art" src="assets/images/used/components/133.png" alt="" aria-hidden="true" draggable="false">
+              <h2 id="power-wire-title" class="sr-only">接通备用电源</h2>
+            </div>
+            <output id="power-wire-progress" aria-live="polite">锁定 0 / 4 · 检测0次</output>
+          </header>
+
+          <footer class="power-wire-footer">
+            <p id="power-wire-status" role="status" aria-live="polite">先读检修记录；四根线全部接好后，轻推总闸检测</p>
+          </footer>
+        </section>
+      </div>
+    </div>
+
+    <!-- CG：切图 + 语音（无视频） -->
+    <div id="cg-veil" role="dialog" aria-label="过场画面" aria-describedby="cg-caption cg-hint" aria-hidden="true">
+      <img id="cg-image" alt="" draggable="false">
+      <button id="cg-hotspot" type="button" hidden></button>
+      <div id="cg-vignette" aria-hidden="true"></div>
+      <div id="cg-caption" role="status" aria-live="polite"></div>
+      <div id="cg-hint" role="status" aria-live="polite"></div>
+    </div>
+
+    <!-- 剧情抉择 -->
+    <div id="choice-veil" role="dialog" aria-modal="true" aria-labelledby="choice-title" aria-hidden="true">
+      <div id="choice-title" role="heading" aria-level="2"></div>
+      <p id="choice-timeout-hint" hidden>未选择也会产生结果</p>
+      <div id="choice-timer" role="progressbar" aria-label="剩余选择时间" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+        <i aria-hidden="true"></i>
+        <b aria-hidden="true"></b>
+      </div>
+      <div id="choice-opts" role="group" aria-label="可选行动"></div>
+    </div>
+
+    <!-- 死亡反馈 -->
+    <div id="death-veil" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="death-head" aria-describedby="death-rows">
+      <div id="death-card">
+        <div id="death-head" aria-label="死亡">
+          <img data-asset-group="death" data-asset-src="assets/images/used/components/029.webp" alt="" aria-hidden="true" draggable="false">
+        </div>
+        <div id="death-epitaph"></div>
+        <div id="death-rows"></div>
+        <div id="death-btns">
+          <button class="tool-btn death-art-button end-primary" id="death-back" type="button" aria-label="带着遗味回去"><span class="death-action-copy">带着遗味回去</span></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 三槽位存档：只保留少量明确入口 -->
+    <div class="panel-veil" id="save-veil" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="save-title">
+      <div class="panel save-panel">
+        <div class="panel-head">
+          <h2 id="save-title">存档选择</h2>
+          <span class="ph-sub" id="active-slot-label">当前使用：存档 1</span>
+          <button class="panel-close close-x-art" data-close="#save-veil" aria-label="关闭存档选择"><span class="sr-only">关闭</span></button>
+        </div>
+        <div class="panel-body">
+          <div id="save-slots"></div>
+          <p class="save-note" id="save-note">点击已有档案可直接回到记录进度；空档案用于切换新的记录槽位。</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 设置面板 -->
+    <div class="panel-veil" id="set-veil" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="settings-title">
+      <div class="panel settings-panel">
+        <div class="panel-head">
+          <h2 id="settings-title">设置</h2>
+          <button class="panel-close settings-close-x close-x-art" data-close="#set-veil" aria-label="关闭设置"><span class="sr-only">关闭</span></button>
+        </div>
+        <div class="panel-body settings-lite">
+          <label class="settings-lite-row" for="set-volume">
+            <span>声音</span>
+            <input type="range" id="set-volume" min="0" max="100" value="100" aria-label="游戏音量">
+            <output id="set-volume-val" for="set-volume">100</output>
+          </label>
+          <label class="settings-lite-row" for="set-text-speed">
+            <span>文字速度</span>
+            <input type="range" id="set-text-speed" min="20" max="70" step="5" value="40" aria-label="文字速度">
+            <output id="set-text-speed-val" for="set-text-speed">标准</output>
+          </label>
+          <button class="settings-lite-return" id="set-return-title" type="button">返回标题</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 主菜单 -->
+    <div id="menu" class="menu-reveal-prep" aria-hidden="true" inert>
+      <div id="menu-left">
+        <div id="menu-title" aria-label="诡味"></div>
+        <img id="menu-handprint" data-asset-group="menu" data-asset-src="assets/images/used/components/044.webp" alt="" aria-hidden="true" draggable="false">
+        <div id="menu-stack">
+          <button class="menu-item menu-image-item" id="btn-new" aria-label="开始"></button>
+          <button class="menu-item menu-image-item" id="btn-continue">继续</button>
+          <button class="menu-item menu-image-item" id="btn-saves">存档选择</button>
+          <button class="menu-item menu-image-item" id="btn-archive">死亡档案</button>
+          <button class="menu-item menu-image-item" id="btn-settings">设置</button>
+        </div>
+      </div>
+      <div id="menu-vis" aria-hidden="true">
+        <img class="menu-art" data-asset-group="menu" data-asset-src="assets/images/used/components/129.webp?v=3" alt="">
+        <div class="menu-art-shade"></div>
+      </div>
+    </div>
+
+    <!-- 封面 -->
+    <div id="cover" class="cover-composite" tabindex="0" aria-label="进入诡味">
+      <img id="cover-art" src="assets/images/used/components/132.webp?v=1" alt="诡味完整封面">
+      <div id="cover-shade"></div>
+      <div id="cover-rules"><span>规则不明</span><span>闭店之后</span><span>味由心生</span><b>诡味难辨</b></div>
+      <div id="cover-title" aria-label="诡味"><img src="assets/images/used/components/107.webp" alt=""></div>
+      <button id="cover-enter" type="button" aria-label="进入"><img src="assets/images/used/components/033.webp" alt="" draggable="false"></button>
+    </div>
+
+  </div>
+</div>
+
+<script src="js/content/scenes.js?v=6"></script>
+<script src="js/content/art-assets.js?v=76"></script>
+  <script src="js/content/story.js?v=98"></script>
+<script src="js/content/echo.js?v=7"></script>
+<script src="js/core/audio.js?v=42"></script>
+<script src="js/core/asset-loader.js?v=9"></script>
+<script src="js/core/save-validation.js?v=6"></script>
+<script src="js/core/modal-manager.js?v=9"></script>
+<script src="js/core/sensors.js?v=5"></script>
+<script src="js/core/input.js?v=4"></script>
+<script src="js/features/qte-redesign.js?v=5"></script>
+<script src="js/features/qte-chase.js?v=23"></script>
+<script src="js/features/hotspot-layout.js?v=17"></script>
+<script src="js/features/smell.js?v=14"></script>
+<script src="js/ui/phone-ui.js?v=13"></script>
+<script src="js/ui/cg-player.js?v=10"></script>
+<script src="js/ui/dialog-ui.js?v=10"></script>
+<script src="js/features/qte-actions.js?v=17"></script>
+<script src="js/features/shake-counterattack.js?v=5"></script>
+<script src="js/features/power-wire.js?v=9"></script>
+<script src="js/ui/choice-ui.js?v=6"></script>
+<script src="js/ui/death-ui.js?v=10"></script>
+<script src="js/ui/veil-ui.js?v=16"></script>
+  <script src="js/ui/call-ui.js?v=8"></script>
+<script src="js/ui/ending-ui.js?v=20"></script>
+<script src="js/ui/scene-ui.js?v=18"></script>
+<script src="js/ui/progress-ui.js?v=4"></script>
+<script src="js/ui/hotspot-ui.js?v=21"></script>
+<script src="js/ui/fx-hooks.js?v=4"></script>
+<script src="js/core/beat-runner.js?v=20"></script>
+<script src="js/ui/menu-ui.js?v=15"></script>
+<script src="js/ui/intro-video.js?v=7"></script>
+<script src="js/ui/bind-ui.js?v=11"></script>
+<script src="js/core/save-state.js?v=14"></script>
+
+<script src="js/core/game.js?v=171"></script>
+</body>
+</html>
+

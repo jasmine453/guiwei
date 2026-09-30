@@ -1,0 +1,69 @@
+/* New-story copy stays live text; overrides are scoped to these three panels. */
+#call-veil.original-call #call-name,
+#call-veil.original-call #call-num {
+  position: static !important;
+  display: block !important;
+  width: auto !important;
+  height: auto !important;
+  clip: auto !important;
+  clip-path: none !important;
+  overflow: visible !important;
+  white-space: normal !important;
+  color: #e7dfce !important;
+  text-indent: 0 !important;
+}
+#call-veil.original-call #call-name {
+  margin: 18px 0 6px !important;
+  font: 600 clamp(23px, 6cqw, 34px)/1.3 "Microsoft YaHei", sans-serif !important;
+  letter-spacing: .12em;
+}
+#call-veil.original-call #call-num {
+  margin: 0 0 16px !important;
+  font: 400 clamp(11px, 3cqw, 14px)/1.6 "Microsoft YaHei", sans-serif !important;
+  color: #aaa797 !important;
+}
+#call-veil.original-call .call-contact-mark {
+  display: grid;
+  place-items: center;
+  align-self: center;
+  width: clamp(64px, 19cqw, 92px);
+  aspect-ratio: 1;
+  border: 1px solid #5d685b;
+  border-radius: 50%;
+  background: #202921;
+  color: #c3c5b4;
+  font: 400 clamp(15px, 4cqw, 21px)/1.5 "Microsoft YaHei", sans-serif;
+  letter-spacing: .12em;
+}
+#call-veil.original-call #call-state {
+  font-size: clamp(12px, 3cqw, 15px) !important;
+  color: #b4bea8 !important;
+}
+#call-veil.original-call .call-btn:focus-visible {
+  outline: 2px solid #d4d0bb !important;
+  outline-offset: 4px !important;
+}
+#phone-veil.story-notebook #phone-screen .p-card {
+  background: rgba(18, 21, 19, .95) !important;
+  border: 1px solid rgba(169, 179, 156, .2) !important;
+  padding: 12px 13px !important;
+  margin-block: 0 10px !important;
+}
+#phone-veil.story-notebook #phone-screen .pc-tag {
+  color: #a6b99b !important;
+  font-size: 11px !important;
+  line-height: 1.5 !important;
+  margin-bottom: 7px !important;
+}
+#phone-veil.story-notebook #phone-screen .pc-main {
+  color: #e3ddcf !important;
+  font-size: 14px !important;
+  line-height: 1.7 !important;
+}
+#phone-veil.story-notebook #phone-screen .pc-sub {
+  color: #b9b7aa !important;
+  font-size: 12px !important;
+  line-height: 1.65 !important;
+  margin-top: 8px !important;
+}
+

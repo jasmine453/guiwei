@@ -1,0 +1,2889 @@
+/*
+ * Final portrait polish
+ * ---------------------
+ * Keep the original bitmap components as the visual source of truth. This
+ * layer only restores their native proportions and adapts placement to 9:16.
+ */
+
+/* Remove the visible rails around the portrait stage while retaining the
+   surrounding black presentation area on wide screens. */
+#stage {
+  border: 0 !important;
+  border-inline: 0 !important;
+  box-shadow:
+    0 0 48px rgba(0, 0, 0, .96),
+    0 0 120px rgba(92, 30, 26, .08) !important;
+}
+
+/* ---------- Four-second cold open ---------- */
+
+#intro-video-screen {
+  position: absolute;
+  inset: 0;
+  z-index: 120;
+  overflow: hidden;
+  background: #000;
+  pointer-events: auto;
+}
+
+#intro-video-screen[hidden] {
+  display: none !important;
+}
+
+#intro-video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #000;
+}
+
+#stage.intro-playing #cover {
+  pointer-events: none !important;
+}
+
+/* The approved 1080x1920 reference is the visual source of truth. Keep one
+   raster layer so the restored cover cannot drift as separate pieces change. */
+#cover.cover-composite #cover-art {
+  animation: none !important;
+  transition: none !important;
+  opacity: 1 !important;
+  filter: none !important;
+  transform: none !important;
+  object-fit: cover !important;
+  object-position: center !important;
+}
+
+#cover.cover-composite #cover-shade,
+#cover.cover-composite #cover-rules,
+#cover.cover-composite #cover-title {
+  display: none !important;
+}
+
+#cover.cover-composite #cover-enter {
+  animation: none !important;
+  transition: none !important;
+  opacity: 1 !important;
+  transform: translateX(-50%) !important;
+  filter: none !important;
+  background: transparent !important;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+}
+
+#cover.cover-composite #cover-enter::before,
+#cover.cover-composite #cover-enter::after,
+#cover.cover-composite #cover-enter img {
+  display: none !important;
+}
+
+#stage.cover-static .fx-noise,
+#stage.cover-static .fx-flicker,
+#stage.cover-static #redpulse,
+#stage.cover-static #jumpflash {
+  display: none !important;
+}
+
+/* ---------- Cover: original 232-textured cutout artwork ---------- */
+
+#cover-title {
+  /* The brushwork's visual mass sits left of its bitmap centre. */
+  left: calc(50% + clamp(5px, 1.5vw, 7px)) !important;
+  /* Align the visual centre of “诡” with the final “生” in the left rule column. */
+  top: min(40.5%, 425px) !important;
+  width: clamp(145px, 35vw, 195px) !important;
+  height: 35dvh !important;
+}
+
+#cover-enter {
+  bottom: max(12.5%, calc(env(safe-area-inset-bottom) + 48px)) !important;
+  display: grid !important;
+  place-items: center !important;
+  width: min(56vw, 200px) !important;
+  aspect-ratio: 3.13 / 1 !important;
+}
+
+#cover-enter img {
+  grid-area: 1 / 1 !important;
+  width: 72% !important;
+  height: 70% !important;
+  margin: 0 auto !important;
+  object-fit: contain !important;
+}
+
+/* ---------- Investigation guidance ---------- */
+
+#scene-action-hint {
+  top: max(76px, calc(env(safe-area-inset-top) + 64px)) !important;
+  min-width: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+#scene-action-hint[hidden] {
+}
+
+#scene-action-hint::before,
+#scene-action-hint::after {
+  display: none !important;
+  content: none !important;
+}
+
+.hotspot .hs-dot,
+#stage.scene-exploring .hotspot .hs-dot,
+#stage.scene-exploring .hotspot:not(.visited) .hs-dot,
+#stage[data-scene-id="S10"] .hotspot[data-id="handle10"] .hs-dot,
+#stage[data-scene-id="S10"].scene-exploring .hotspot[data-id="handle10"] .hs-dot {
+  position: absolute !important;
+  left: 50% !important;
+  top: 50% !important;
+  display: block !important;
+  width: 19px !important;
+  height: 19px !important;
+  margin: 0 !important;
+  overflow: visible !important;
+  border: 1.5px solid rgba(246, 244, 237, .88) !important;
+  border-radius: 50% !important;
+  background: rgba(7, 9, 10, .18) !important;
+  opacity: .88 !important;
+  transform: translate(-50%, -50%) !important;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, .08),
+    0 0 9px rgba(246, 244, 237, .36) !important;
+  filter: none !important;
+  animation: investigationBreathe 2.1s ease-in-out infinite !important;
+}
+
+.hotspot .hs-dot::after,
+#stage[data-scene-id="S10"] .hotspot[data-id="handle10"] .hs-dot::after {
+  content: "" !important;
+  position: absolute !important;
+  display: block !important;
+  inset: -6px !important;
+  border: 1px solid rgba(255, 255, 255, .66) !important;
+  border-radius: 50% !important;
+  opacity: 0 !important;
+  transform: scale(.72) !important;
+  animation: investigationRipple 1.9s ease-out infinite !important;
+  pointer-events: none !important;
+}
+
+.hotspot .hs-label,
+.hotspot:hover .hs-label,
+.hotspot:focus-visible .hs-label,
+.hotspot.hint-visible .hs-label,
+#stage[data-scene-id="S10"] .hotspot[data-id="handle10"] .hs-label,
+#stage[data-scene-id="S10"] .hotspot[data-id="handle10"]:hover .hs-label,
+#stage[data-scene-id="S10"] .hotspot[data-id="handle10"]:focus-visible .hs-label,
+#stage[data-scene-id="S10"] .hotspot[data-id="handle10"].hint-visible .hs-label {
+  left: 50% !important;
+  top: 50% !important;
+  display: block !important;
+  width: max-content !important;
+  min-width: 0 !important;
+  max-width: min(42vw, 170px) !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: rgba(237, 230, 215, .9) !important;
+  font: 600 clamp(12px, 3.2vw, 15px)/1.25 "STKaiti", "KaiTi", "Songti SC", serif !important;
+  letter-spacing: .08em !important;
+  white-space: normal !important;
+  overflow-wrap: normal !important;
+  word-break: keep-all !important;
+  text-align: center !important;
+  opacity: .86 !important;
+  transform: translate(-50%, calc(-100% - 19px)) !important;
+  text-shadow: 0 2px 4px #000, 0 0 9px #000 !important;
+  pointer-events: none !important;
+}
+
+.hotspot .hs-label small {
+  display: none !important;
+}
+
+.hotspot .hs-label strong {
+  display: block !important;
+  font: inherit !important;
+}
+
+.hotspot:hover .hs-dot,
+.hotspot:focus-visible .hs-dot,
+.hotspot.hint-visible .hs-dot,
+.hotspot.hint-required .hs-dot {
+  opacity: 1 !important;
+  transform: translate(-50%, -50%) scale(1.08) !important;
+}
+
+.hotspot.visited .hs-dot {
+  opacity: .28 !important;
+  animation: none !important;
+}
+
+.hotspot.visited .hs-dot::after {
+  display: none !important;
+  animation: none !important;
+}
+
+.hotspot.visited .hs-label {
+  opacity: .4 !important;
+}
+
+@keyframes investigationBreathe {
+  0%, 100% { box-shadow: 0 0 0 1px rgba(255,255,255,.06), 0 0 6px rgba(246,244,237,.2); }
+  50% { box-shadow: 0 0 0 1px rgba(255,255,255,.16), 0 0 13px rgba(246,244,237,.5); }
+}
+
+@keyframes investigationRipple {
+  0% { opacity: .72; transform: scale(.72); }
+  70%, 100% { opacity: 0; transform: scale(1.42); }
+}
+
+/* Investigation hotspots do not exist as interactions until the explore beat
+   opens. This replaces the old "wait for the story" toast entirely. */
+#stage:not(.scene-exploring) .hotspot {
+  pointer-events: none !important;
+}
+
+#stage:not(.scene-exploring) .hotspot .hs-dot,
+#stage:not(.scene-exploring) .hotspot .hs-label {
+  visibility: hidden !important;
+  opacity: 0 !important;
+}
+
+/* Smell instructions sit above scene effects; final placement is defined in
+   the interaction-clarity section at the end of this file. */
+#smell-action-hint {
+  z-index: 94 !important;
+}
+
+#smell-action-hint strong {
+  color: rgba(242, 232, 212, .98) !important;
+}
+
+#smell-action-hint span {
+  margin: 0 !important;
+}
+
+/* ---------- S03: reviewed 9:16 elevator artwork and aligned controls ---------- */
+
+/* Scene changes keep the old frame until the new bitmap is ready, then use a
+   short black-backed cross-fade instead of exposing a blank or white frame. */
+.scene-frame,
+.scene-frame.is-active{
+  transition: opacity .34s ease !important;
+}
+
+.scene-art {
+  transition: none !important;
+}
+
+#stage.smelling .scene-art {
+  transition: filter .5s !important;
+}
+
+#stage[data-scene-id="S03"] .scene-art {
+  object-fit: cover !important;
+  object-position: center center !important;
+}
+
+#stage[data-scene-id="S03"] .hotspot[data-id="floorNum"],
+#stage[data-scene-id="S03"] .hotspot[data-id="b1"],
+#stage[data-scene-id="S03"] .hotspot[data-id="openbtn"] {
+  left: auto !important;
+  right: 0 !important;
+  width: 9.5% !important;
+  height: 6.4% !important;
+  overflow: visible !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+#stage[data-scene-id="S03"] .hotspot[data-id="floorNum"] {
+  top: 35% !important;
+  height: 7.5% !important;
+}
+
+#stage[data-scene-id="S03"] .hotspot[data-id="b1"] {
+  top: 43.2% !important;
+}
+
+#stage[data-scene-id="S03"] .hotspot[data-id="openbtn"] {
+  top: 50% !important;
+}
+
+#stage[data-scene-id="S03"] .hotspot:is([data-id="floorNum"], [data-id="b1"], [data-id="openbtn"]),
+#stage[data-scene-id="S03"] .hotspot:is([data-id="floorNum"], [data-id="b1"], [data-id="openbtn"]):hover,
+#stage[data-scene-id="S03"] .hotspot:is([data-id="floorNum"], [data-id="b1"], [data-id="openbtn"]):focus,
+#stage[data-scene-id="S03"] .hotspot:is([data-id="floorNum"], [data-id="b1"], [data-id="openbtn"]):focus-visible,
+#stage[data-scene-id="S03"] .hotspot:is([data-id="floorNum"], [data-id="b1"], [data-id="openbtn"]):active {
+  outline: 0 !important;
+  outline-offset: 0 !important;
+}
+
+#stage[data-scene-id="S03"] .hotspot:is([data-id="floorNum"], [data-id="b1"], [data-id="openbtn"])::after,
+#stage[data-scene-id="S03"] .hotspot:is([data-id="floorNum"], [data-id="b1"], [data-id="openbtn"]):hover::after,
+#stage[data-scene-id="S03"] .hotspot:is([data-id="floorNum"], [data-id="b1"], [data-id="openbtn"]):focus-visible::after,
+#stage[data-scene-id="S03"] .hotspot:is([data-id="floorNum"], [data-id="b1"], [data-id="openbtn"]):active::after {
+  display: none !important;
+  content: none !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+#stage[data-scene-id="S03"] .hotspot:is([data-id="floorNum"], [data-id="b1"], [data-id="openbtn"]) .hs-dot {
+  display: block !important;
+  width: 17px !important;
+  height: 17px !important;
+  border: 1.5px solid rgba(246, 244, 237, .82) !important;
+  border-radius: 50% !important;
+  background: rgba(4, 5, 5, .2) !important;
+  box-shadow: 0 0 8px rgba(246, 244, 237, .34) !important;
+}
+
+#stage[data-scene-id="S03"] .hotspot:is([data-id="floorNum"], [data-id="b1"], [data-id="openbtn"]) .hs-dot::after {
+  display: block !important;
+  content: "" !important;
+}
+
+#stage[data-scene-id="S03"] .hotspot:is([data-id="floorNum"], [data-id="b1"], [data-id="openbtn"]) .hs-label,
+#stage[data-scene-id="S03"] .hotspot:is([data-id="floorNum"], [data-id="b1"], [data-id="openbtn"]):hover .hs-label,
+#stage[data-scene-id="S03"] .hotspot:is([data-id="floorNum"], [data-id="b1"], [data-id="openbtn"]):focus-visible .hs-label {
+  left: 0 !important;
+  top: 50% !important;
+  display: block !important;
+  width: max-content !important;
+  max-width: 110px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: rgba(232, 222, 204, .88) !important;
+  font: 600 11px/1.25 "STKaiti", "KaiTi", serif !important;
+  letter-spacing: .05em !important;
+  white-space: nowrap !important;
+  opacity: .8 !important;
+  transform: translate(calc(-100% - 8px), -50%) !important;
+  text-shadow: 0 2px 4px #000, 0 0 8px #000 !important;
+}
+
+/* ---------- Dialogue: exact old assets, never stretch their artwork ---------- */
+
+#dialog-auto-toggle {
+  min-width: 0 !important;
+  background-image: url("../assets/images/used/components/121.webp?v=1") !important;
+  background-position: center !important;
+  background-size: 100% auto !important;
+  background-repeat: no-repeat !important;
+}
+
+#dialog-next {
+  min-width: 0 !important;
+  padding: 0 !important;
+}
+
+#dialog-next > img {
+  display: block !important;
+  max-height: none !important;
+  filter: brightness(1.06) saturate(.86) drop-shadow(0 4px 7px rgba(0,0,0,.68)) !important;
+}
+
+#dialog-text {
+}
+
+/* ---------- Quote: readable calligraphy on portrait screens ---------- */
+
+.quote-veil .quote-copy {
+  max-width: 600px !important;
+}
+
+.quote-veil .quote-line {
+}
+
+.quote-veil .quote-credit {
+  right: 6% !important;
+}
+
+/* ---------- Experience notice ---------- */
+
+.disclaimer-veil .disc-panel {
+}
+
+.disclaimer-veil .disc-head {
+  margin: 0 !important;
+}
+
+.disclaimer-veil .disc-body {
+  display: flex !important;
+  flex-direction: column !important;
+  max-width: 440px !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+}
+
+.disclaimer-veil .disc-copy-art {
+  display: block !important;
+  width: 60% !important;
+  height: auto !important;
+  margin-inline: auto !important;
+  object-fit: contain !important;
+}
+
+.disclaimer-veil .disc-body p {
+  max-width: 100% !important;
+  margin: 0 auto !important;
+  color: rgba(236, 226, 207, .94) !important;
+  font-family: "STKaiti", "KaiTi", "Songti SC", serif !important;
+  font-weight: 600 !important;
+  letter-spacing: .07em !important;
+  white-space: nowrap !important;
+  word-break: normal !important;
+  overflow-wrap: normal !important;
+  text-wrap: nowrap !important;
+  text-align: center !important;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, .9) !important;
+}
+
+.disclaimer-veil .disc-tip {
+  margin: 0 !important;
+}
+
+/* ---------- Main menu: restore original cutout words and blood hand ---------- */
+
+#menu-left {
+  align-items: center !important;
+}
+
+#menu-title {
+  width: min(76vw, 320px) !important;
+  margin: 5.5dvh 0 0 !important;
+  background-image: url("../assets/images/used/components/048.webp") !important;
+  background-position: center !important;
+  background-size: contain !important;
+  background-repeat: no-repeat !important;
+}
+
+#menu-stack {
+  width: min(74vw, 300px) !important;
+  margin: auto 0 16dvh !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  row-gap: 8px !important;
+}
+
+#menu-stack .menu-image-item {
+  width: auto !important;
+  max-width: none !important;
+  height: 52px !important;
+  min-height: 44px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  color: transparent !important;
+  font-size: 0 !important;
+  letter-spacing: 0 !important;
+  text-indent: 0 !important;
+  background-position: left center !important;
+  background-repeat: no-repeat !important;
+  filter: brightness(.9) saturate(.78) drop-shadow(0 5px 8px rgba(0,0,0,.72)) !important;
+  transform-origin: left center !important;
+}
+
+#menu-stack #btn-new {
+  height: 72px !important;
+  aspect-ratio: 1281 / 914 !important;
+  background-image: url("../assets/images/used/components/047.webp") !important;
+  background-size: auto 105% !important;
+}
+
+#menu-stack #btn-continue {
+  height: 58px !important;
+  aspect-ratio: 25 / 16 !important;
+  background-image: url("../assets/images/used/components/043.webp") !important;
+  background-size: auto 100% !important;
+}
+
+#menu-stack #btn-saves {
+  aspect-ratio: 5 / 2 !important;
+  background-image: url("../assets/images/used/components/045.webp") !important;
+  background-size: auto 100% !important;
+}
+
+#menu-stack #btn-archive {
+  aspect-ratio: 3 / 1 !important;
+  background-image: url("../assets/images/used/components/042.webp") !important;
+  background-size: auto 100% !important;
+}
+
+#menu-stack #btn-settings {
+  aspect-ratio: 200 / 83 !important;
+  background-image: url("../assets/images/used/components/046.webp") !important;
+  background-size: auto 100% !important;
+}
+
+#menu-stack .menu-image-item:hover:not(:disabled),
+#menu-stack .menu-image-item:focus-visible:not(:disabled) {
+  transform: translateX(4px) scale(1.03) !important;
+  filter: brightness(1.2) saturate(1) drop-shadow(0 7px 12px rgba(0,0,0,.82)) !important;
+}
+
+#menu-handprint {
+  display: block !important;
+  width: clamp(28px, 7.4vw, 34px) !important;
+}
+
+/* Veil lines stay one-block-per-sentence, but a sentence longer than the
+   screen must wrap inside the padded veil instead of being clipped on both
+   sides; keep-all keeps Chinese phrases together while wrapping. */
+.fullveil:not(.quote-veil):not(.chapter-entry-veil) .veil-line {
+  width: auto !important;
+  max-width: 100% !important;
+  white-space: normal !important;
+  word-break: keep-all !important;
+  overflow-wrap: normal !important;
+  text-wrap: balance !important;
+}
+
+/* Short screens: many wrapped rumor lines can exceed the veil height; fall
+   back to top-aligned scrollable content instead of clipping both ends. */
+.fullveil:not(.quote-veil):not(.chapter-entry-veil) {
+  justify-content: safe center !important;
+  overflow-y: auto !important;
+}
+
+/* ---------- Shared primary prompt proportions ---------- */
+
+#cover-enter,
+.quote-veil .quote-tip,
+.disclaimer-veil .disc-tip,
+.chapter-entry-veil .chapter-continue,
+.fullveil button.veil-continue {
+  box-sizing: border-box !important;
+  width: min(56%, 200px) !important;
+  height: auto !important;
+  min-width: 0 !important;
+  min-height: 44px !important;
+  aspect-ratio: 3.13 / 1 !important;
+  padding: 0 !important;
+}
+
+.disclaimer-veil .disc-tip {
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+  background-size: 100% 100% !important;
+}
+
+.disclaimer-veil .disc-tip-art {
+  width: 72% !important;
+  height: 70% !important;
+  margin: auto !important;
+  object-fit: contain !important;
+}
+
+/* ---------- Compact settings artwork ---------- */
+
+#set-veil .settings-panel {
+}
+
+#set-veil .settings-panel .panel-head {
+  padding: 0 0 4px !important;
+}
+
+#set-veil .settings-panel .panel-head h2 {
+}
+
+#set-veil .settings-panel .panel-body.settings-lite {
+  justify-content: flex-start !important;
+}
+
+#set-veil .settings-lite-row {
+}
+
+#set-veil .settings-lite-return {
+}
+
+/* ---------- Save-copy containment ---------- */
+
+#save-veil .save-slot {
+  overflow: hidden !important;
+  padding: clamp(18px, 2.4cqh, 22px) clamp(24px, 6.2cqw, 30px) !important;
+  gap: .38em !important;
+  color: rgba(220, 209, 188, .86) !important;
+  filter: brightness(.96) saturate(.74) !important;
+}
+
+#save-veil .save-slot.empty {
+  color: rgba(198, 190, 174, .76) !important;
+  filter: brightness(.88) saturate(.64) !important;
+}
+
+#save-veil .save-slot.active {
+  color: rgba(239, 229, 209, .94) !important;
+  filter: brightness(1.08) saturate(.82) drop-shadow(0 0 8px rgba(132, 69, 51, .22)) !important;
+}
+
+#save-veil .save-slot > *,
+#save-veil .save-slot-top > * {
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+
+#save-veil .save-slot strong,
+#save-veil .save-slot-scene,
+#save-veil .save-slot small {
+  overflow-wrap: anywhere !important;
+  word-break: normal !important;
+}
+
+#save-veil .save-slot strong {
+  font-size: clamp(18px, 4.8cqw, 22px) !important;
+  line-height: 1.24 !important;
+  color: inherit !important;
+}
+
+#save-veil .save-slot-scene {
+  display: block !important;
+  font-size: clamp(11px, 3cqw, 13px) !important;
+  line-height: 1.45 !important;
+  color: rgba(205, 195, 177, .76) !important;
+}
+
+#save-veil .save-slot small {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  justify-content: space-between !important;
+  gap: 2px 10px !important;
+  font-size: clamp(10px, 2.7cqw, 12px) !important;
+  line-height: 1.35 !important;
+  color: rgba(188, 174, 151, .72) !important;
+  border-top-color: rgba(171, 146, 108, .23) !important;
+}
+
+#save-veil .save-slot-no,
+#save-veil .save-slot-state {
+  color: rgba(188, 103, 86, .82) !important;
+}
+
+/* ---------- Chinese line-breaking and centered overlay copy ---------- */
+
+#dialog-text,
+#goal-hint .scene-float-copy,
+#scene-action-hint,
+.choice-btn,
+.death-line .dl-v {
+  line-break: strict !important;
+  word-break: normal !important;
+  overflow-wrap: normal !important;
+  text-wrap: balance !important;
+}
+
+#dialog-text {
+  width: auto !important;
+  max-width: none !important;
+}
+
+#dialog-text .dialog-no-break {
+}
+
+#goal-hint .scene-float-copy {
+  display: block !important;
+  max-width: min(86%, 390px) !important;
+  margin-inline: auto !important;
+  text-align: center !important;
+}
+
+/* Keep investigation copy readable when the next dialogue starts.
+   Lock the same center transform through every fade state to prevent side jumps. */
+#stage.dialog-active #goal-hint,
+#stage.dialog-active #goal-hint.is-fading,
+#stage.dialog-active #goal-hint[style*="opacity: 0"] {
+  right: auto !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  transition: opacity .45s ease !important;
+}
+
+#stage.dialog-active #goal-hint.is-floating-visible {
+  opacity: 1 !important;
+  transform: translate(-50%, -50%) !important;
+}
+
+/* ---------- Compact bottom dialogue, rebuilt from the original horizontal art ---------- */
+
+#dialog-zone {
+}
+
+#dialog-box {
+}
+
+#speaker {
+}
+
+#dialog-auto-toggle {
+  height: 38px !important;
+}
+
+#dialog-text {
+}
+
+#dialog-next {
+}
+
+#dialog-next > img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+}
+.pc-main,
+.pc-sub,
+.save-note {
+  line-break: strict !important;
+  word-break: normal !important;
+  text-wrap: pretty !important;
+}
+
+@media (max-height: 620px) {
+  #menu-title {
+    width: min(62vw, 260px) !important;
+    margin-top: 4dvh !important;
+  }
+
+  #menu-stack {
+    margin-bottom: 10dvh !important;
+  }
+
+  #menu-stack .menu-image-item {
+    height: 46px !important;
+  }
+
+  #menu-stack #btn-new {
+    height: 60px !important;
+  }
+
+  #menu-stack #btn-continue {
+    height: 50px !important;
+  }
+
+  .disclaimer-veil .disc-panel {
+    padding-top: 8% !important;
+    padding-bottom: 6.5% !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hotspot .hs-dot,
+  .hotspot .hs-dot::after {
+    animation: none !important;
+  }
+
+  .hotspot .hs-dot::after {
+    opacity: .35 !important;
+    transform: scale(1) !important;
+  }
+}
+
+/* ---------- Portrait story cutoff card ---------- */
+
+.ending-veil {
+  padding: 1.8% !important;
+  background: #010102 !important;
+}
+
+#stage.ending-open > #scene-holder,
+#stage.ending-open > #smell-layer,
+#stage.ending-open > #echo-layer,
+#stage.ending-open > .fx-noise,
+#stage.ending-open > .fx-vignette,
+#stage.ending-open > .fx-flicker {
+  visibility: hidden !important;
+}
+
+.ending-veil-a0 .ending-card {
+  width: min(96%, 430px) !important;
+  height: auto !important;
+  max-height: 96% !important;
+  aspect-ratio: 9 / 16 !important;
+  padding: 13% 10% 8% !important;
+  justify-content: center !important;
+  background: #080706 url("../assets/images/used/components/119.webp?v=1") center / 100% 100% no-repeat !important;
+  filter: drop-shadow(0 18px 44px rgba(0, 0, 0, .9)) !important;
+}
+
+.ending-veil-a0 .ending-final-copy {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  clip: rect(0 0 0 0) !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+}
+
+/* The chapter cutoff is a readable summary, rather than a development
+   placeholder hidden behind the portrait curtain.  Keep the copy inside the
+   same paper frame on a phone and let longer lists scroll without covering
+   the return button. */
+.ending-veil-a0 .ending-chapter-summary {
+  position: relative !important;
+  z-index: 1 !important;
+  display: block !important;
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  min-height: 0 !important;
+  max-height: calc(100% - 48px) !important;
+  margin: 0 !important;
+  padding: 0 2% 16% !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  color: rgba(232, 222, 201, .94) !important;
+  text-align: left !important;
+  clip: auto !important;
+  clip-path: none !important;
+  white-space: normal !important;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(180, 157, 120, .42) transparent;
+}
+
+.ending-veil-a0 .ending-chapter-summary header {
+  margin: 0 0 3.5% !important;
+  text-align: center !important;
+}
+
+.ending-veil-a0 .ending-chapter-summary h2 {
+  margin: 0 !important;
+  color: rgba(239, 227, 204, .98) !important;
+  font: 500 clamp(22px, 5.8vw, 31px) / 1.35 "STXingkai", "FZKai-Z03", "STKaiti", "KaiTi", serif !important;
+  letter-spacing: .12em !important;
+  text-shadow: 0 2px 7px rgba(0, 0, 0, .9) !important;
+}
+
+.ending-veil-a0 .ending-chapter-summary header p {
+  margin: 2px 0 0 !important;
+  color: rgba(188, 171, 140, .84) !important;
+  font: 500 clamp(13px, 3.2vw, 17px) / 1.5 "STSong", "Songti SC", "SimSun", serif !important;
+  letter-spacing: .12em !important;
+}
+
+.ending-veil-a0 .ending-summary-section {
+  margin: 0 0 3.2% !important;
+  padding: 0 0 2.6% !important;
+  border-bottom: 1px solid rgba(158, 131, 93, .28) !important;
+}
+
+.ending-veil-a0 .ending-summary-heading {
+  display: block !important;
+  margin: 0 0 1.2% !important;
+  color: rgba(187, 165, 127, .9) !important;
+  font: 600 clamp(12px, 2.8vw, 15px) / 1.35 "STSong", "Songti SC", "SimSun", serif !important;
+  letter-spacing: .18em !important;
+}
+
+.ending-veil-a0 .ending-summary-section p {
+  color: rgba(226, 216, 195, .92) !important;
+  font: 500 clamp(13px, 3.25vw, 17px) / 1.62 "STSong", "Songti SC", "SimSun", serif !important;
+  letter-spacing: .04em !important;
+}
+
+.ending-veil-a0 .ending-summary-list {
+  display: grid !important;
+  gap: 3px !important;
+  margin: 0 !important;
+  padding: 0 0 0 1.1em !important;
+}
+
+.ending-veil-a0 .ending-summary-list p {
+  position: relative;
+  margin: 0 !important;
+}
+
+.ending-veil-a0 .ending-summary-list p::before {
+  content: "·";
+  position: absolute;
+  left: -1.05em;
+  color: rgba(190, 153, 101, .8) !important;
+}
+
+.ending-veil-a0 .ending-summary-task {
+  color: rgba(239, 222, 185, .98) !important;
+  text-align: center !important;
+}
+
+.ending-veil-a0 .ending-chapter-summary .ending-last-line {
+  margin: 4% 0 0 !important;
+  color: rgba(190, 170, 137, .86) !important;
+  font: 500 clamp(16px, 4.2vw, 22px) / 1.55 "STXingkai", "FZKai-Z03", "STKaiti", "KaiTi", serif !important;
+  letter-spacing: .1em !important;
+  text-align: center !important;
+}
+
+.ending-veil-a0 .ending-card #ending-btns {
+  position: absolute !important;
+  left: 50% !important;
+  bottom: 5.5% !important;
+  width: 58% !important;
+  margin: 0 !important;
+  transform: translateX(-50%) !important;
+}
+
+.ending-veil-a0 #ending-btns .ending-art-button.ending-home-text-button {
+  width: 100% !important;
+  min-height: 42px !important;
+  aspect-ratio: auto !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent none !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  opacity: 1 !important;
+  filter: drop-shadow(0 4px 5px rgba(0, 0, 0, .82)) !important;
+}
+
+.ending-veil-a0 #ending-btns .ending-art-button.ending-home-text-button::before,
+.ending-veil-a0 #ending-btns .ending-art-button.ending-home-text-button::after {
+  content: none !important;
+  display: none !important;
+}
+
+.ending-veil-a0 #ending-btns .ending-art-button.ending-home-text-button img {
+  display: block !important;
+  width: min(100%, 230px) !important;
+  height: auto !important;
+  max-height: none !important;
+  object-fit: contain !important;
+}
+
+.ending-veil-a0 #ending-btns .ending-art-button.ending-home-text-button:hover,
+.ending-veil-a0 #ending-btns .ending-art-button.ending-home-text-button:focus-visible {
+  background: transparent none !important;
+  background-image: none !important;
+  filter: brightness(1.1) drop-shadow(0 5px 7px rgba(0, 0, 0, .88)) !important;
+}
+
+/* ============================================================
+   2026-07-30 focused UI repair pass
+   ============================================================ */
+
+/* Quote: the source credit participates in the same vertical flow so it can
+   never collide with the fourth line. */
+.quote-veil .quote-copy {
+  width: min(82%, 820px) !important;
+  gap: clamp(18px, 3.2cqh, 32px) !important;
+  transform: translateY(-3%) !important;
+}
+
+.quote-veil .quote-line {
+  height: clamp(28px, 6.3cqw, 52px) !important;
+}
+
+.quote-veil .quote-credit {
+  position: static !important;
+  inset: auto !important;
+  align-self: flex-end !important;
+  width: clamp(112px, 27cqw, 168px) !important;
+  margin: clamp(2px, .7cqh, 7px) 1.5% 0 0 !important;
+}
+
+.quote-veil .quote-credit.show {
+  transform: none !important;
+}
+
+/* Experience notice: compact generated frame, sized around the content
+   instead of stretching to nearly the full 9:16 stage. */
+.disclaimer-veil .disc-panel {
+  width: min(90%, 520px) !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: 88% !important;
+  aspect-ratio: 6 / 7 !important;
+  padding: 7.5% 8.5% 7% !important;
+  justify-content: flex-start !important;
+  gap: clamp(7px, 1.15cqh, 11px) !important;
+}
+
+.disclaimer-veil .disc-frame-art {
+  filter: brightness(.94) saturate(.9) !important;
+}
+
+.disclaimer-veil .disc-head {
+  width: 52% !important;
+  max-width: 250px !important;
+}
+
+.disclaimer-veil .disc-body {
+  flex: 0 1 auto !important;
+  justify-content: flex-start !important;
+  gap: clamp(5px, .75cqh, 8px) !important;
+  width: 100% !important;
+  max-width: 440px !important;
+  margin: auto 0 !important;
+}
+
+.disclaimer-veil .disc-body p {
+  font-size: clamp(13px, 3.45cqw, 17px) !important;
+  line-height: 1.38 !important;
+}
+
+.disclaimer-veil .disc-tip {
+  width: min(52%, 190px) !important;
+  margin-top: auto !important;
+}
+
+/* Dialogue: use the newly generated 012-style wide paper frame. */
+#dialog-zone {
+  padding: 0 2.5% max(8px, env(safe-area-inset-bottom)) !important;
+}
+
+#dialog-box {
+  width: 100% !important;
+  overflow: hidden !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+#dialog-frame-art {
+  object-fit: fill !important;
+  filter: brightness(.96) saturate(.82) !important;
+  background: transparent !important;
+}
+
+#speaker {
+  left: 7.5% !important;
+  top: 7% !important;
+  width: 22% !important;
+  height: 12% !important;
+  padding: 0 !important;
+}
+
+#speaker img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  object-position: left center !important;
+}
+
+#dialog-text {
+  font-size: max(18px, calc(18px * var(--text-scale))) !important;
+}
+
+#dialog-auto-toggle {
+  top: 6% !important;
+  right: 7% !important;
+  width: 88px !important;
+  min-height: 34px !important;
+  padding: 0 10px !important;
+  font-size: 11px !important;
+}
+
+#dialog-next {
+  right: 7% !important;
+  bottom: 5% !important;
+  width: 96px !important;
+  height: 38px !important;
+  min-height: 38px !important;
+}
+
+@keyframes dialogGlyphIn {
+  from { opacity: .18; filter: blur(.7px); }
+  to { opacity: 1; filter: none; }
+}
+
+#dialog-text .cursor {
+}
+
+/* Minimal long-press progress: one status line and one progress line. */
+#stage.smelling .smell-orb.deep-charging + .smell-tag.hold-progress,
+#stage.smelling .smell-orb.scatter-charging + .smell-tag.hold-progress {
+  grid-template-columns: minmax(0, 1fr) auto !important;
+  grid-template-rows: auto 4px !important;
+  column-gap: 14px !important;
+  row-gap: 10px !important;
+  width: min(76%, 320px) !important;
+  min-height: 0 !important;
+  padding: 12px 14px 13px !important;
+  border: 0 !important;
+  border-radius: 2px !important;
+  clip-path: none !important;
+  background: rgba(5, 7, 6, .84) !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .46) !important;
+}
+
+#stage.smelling .smell-tag.hold-progress::before,
+#stage.smelling .smell-tag.hold-progress::after {
+  display: none !important;
+  content: none !important;
+}
+
+.smell-tag.hold-progress .smell-hold-action {
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+  color: rgba(232, 224, 208, .94) !important;
+  font: 600 15px/1.2 "STKaiti", "KaiTi", "FZKai-Z03", var(--serif) !important;
+  letter-spacing: .1em !important;
+  text-align: left !important;
+}
+
+.smell-tag.hold-progress .smell-hold-time {
+  grid-column: 2 !important;
+  grid-row: 1 !important;
+  display: flex !important;
+  align-items: baseline !important;
+  justify-content: flex-end !important;
+  gap: 4px !important;
+  width: auto !important;
+  min-width: 0 !important;
+  font-family: "STKaiti", "KaiTi", "FZKai-Z03", var(--serif) !important;
+  font-variant-numeric: tabular-nums;
+  text-align: right !important;
+}
+
+.smell-tag.hold-progress .smell-hold-time b {
+  display: inline-block !important;
+  flex: 0 0 auto !important;
+  width: auto !important;
+  min-width: 2.6ch !important;
+  color: rgba(238, 230, 214, .94) !important;
+  font: 600 18px/1 "STKaiti", "KaiTi", "FZKai-Z03", var(--serif) !important;
+  font-variant-numeric: tabular-nums !important;
+  letter-spacing: 0 !important;
+  text-align: right !important;
+  text-shadow: none !important;
+}
+
+.smell-tag.hold-progress .smell-hold-time > span {
+  display: inline-block !important;
+  flex: 0 0 auto !important;
+  color: rgba(199, 199, 183, .76) !important;
+  font: 500 11px/1 "STKaiti", "KaiTi", "FZKai-Z03", var(--serif) !important;
+  letter-spacing: .02em !important;
+  white-space: nowrap !important;
+}
+
+.smell-tag.hold-progress .smell-hold-time em {
+  color: rgba(218, 216, 200, .94) !important;
+  font: inherit !important;
+}
+
+.smell-tag.hold-progress .smell-hold-track {
+  grid-column: 1 / 3 !important;
+  grid-row: 2 !important;
+  height: 3px !important;
+  border: 0 !important;
+  background: rgba(222, 224, 214, .16) !important;
+  box-shadow: none !important;
+}
+
+.smell-tag.hold-progress .smell-hold-track i {
+  background: rgba(184, 202, 186, .88) !important;
+  box-shadow: none !important;
+}
+
+/* Compact generated settings frame: same visual language, smaller footprint. */
+#set-veil .settings-panel {
+  width: min(92%, 360px) !important;
+  max-width: 360px !important;
+  max-height: 90% !important;
+  aspect-ratio: 4 / 5 !important;
+  padding: 10.5% 10% 10.5% !important;
+  background: transparent url("../assets/images/used/components/137.webp?v=1") center / 100% 100% no-repeat !important;
+}
+
+#set-veil .settings-panel .panel-head {
+  flex-basis: 42px !important;
+  min-height: 42px !important;
+}
+
+#set-veil .settings-panel .panel-head h2 {
+  width: min(38%, 112px) !important;
+}
+
+#set-veil .settings-panel .settings-close-x {
+  width: 38px !important;
+  min-width: 38px !important;
+  height: 38px !important;
+  min-height: 38px !important;
+}
+
+#set-veil .settings-panel .panel-body.settings-lite {
+  gap: 9px !important;
+  padding-top: 11px !important;
+}
+
+#set-veil .settings-lite-row {
+  grid-template-columns: minmax(70px, 29%) minmax(66px, 1fr) 32px !important;
+}
+
+#set-veil .settings-lite-row > span {
+  height: 30px !important;
+}
+
+#set-veil .settings-lite-row input[type="range"] {
+  height: 38px !important;
+}
+
+#set-veil .settings-lite-return {
+  width: min(80%, 190px) !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  margin-top: 2px !important;
+}
+
+#explore-continue {
+  position: absolute; z-index: 35; bottom: 7%; left: 50%; transform: translateX(-50%);
+  min-width: 112px; min-height: 48px; padding: 10px 24px;
+  border: 1px solid #b9bbaa; border-radius: 2px; background: #171d18;
+  color: #e9e9de; font: 18px var(--game-kai); letter-spacing: 0; cursor: pointer;
+}
+#stage.scene-exploring #goal-hint .scene-float-copy {
+  padding: 0; background: none;
+  border-left: 0; max-height: 32vh; overflow-y: auto;
+  text-align: center !important; font-size: inherit; line-height: 1.7; letter-spacing: .06em;
+}
+#scene-reading-close {
+  position: absolute; right: 7%; top: 0; width: 38px; height: 38px;
+  border: 0; color: #ded8cc; background: transparent; font-size: 24px; pointer-events: auto;
+}
+
+.slit-reflection-scene {
+  position: absolute; top: 50%; left: 50%; z-index: 3; pointer-events: none;
+  width: max(100%, 56.28cqh); height: max(100%, 177.68cqw); transform: translate(-50%, -50%);
+}
+.slit-reflection-scene > div { position: absolute; overflow: hidden; background: #070a08; }
+.slit-reflection-scene img { width: 100%; height: 100%; object-fit: cover; }
+.slit-body { left: 16%; top: 24%; width: 8%; height: 11%; filter: brightness(.75); mask-image: linear-gradient(#000 65%, transparent); }
+#scene-holder .rear-window-peek { background: #0c100e; }
+.rear-window-glass {
+  position: absolute; inset: 22% 4% 26%; overflow: hidden;
+  background-size: 100% auto; background-position: center 19%; background-repeat: no-repeat;
+  border: 8px solid #252a26; border-radius: 6px;
+}
+.rear-window-glass::after {
+  content: ""; position: absolute; left: -2%; top: -2%; right: -2%; height: 54%;
+  background: #191e1b; border-bottom: 8px solid #39322a; transform: rotate(-3deg);
+}
+
+/* Plain story veils use the same typography as their preceding copy.
+   Keep the whole line clickable without rendering an image-button frame. */
+.fullveil:not(.quote-veil):not(.chapter-entry-veil) button.veil-line.veil-continue {
+  width: auto !important;
+  min-width: 0 !important;
+  min-height: 44px !important;
+  height: auto !important;
+  aspect-ratio: auto !important;
+  margin-top: clamp(22px, 4cqh, 34px) !important;
+  padding: 0 .8em !important;
+  overflow: visible !important;
+  appearance: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: none !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  filter: none !important;
+  color: var(--coldwhite) !important;
+  font-family: var(--serif) !important;
+  font-size: clamp(16px, 3.4vmin, 34px) !important;
+  font-weight: 400 !important;
+  line-height: 2.4 !important;
+  letter-spacing: .28em !important;
+  text-shadow: inherit !important;
+  cursor: pointer;
+}
+
+.fullveil:not(.quote-veil):not(.chapter-entry-veil) button.veil-line.veil-continue::before,
+.fullveil:not(.quote-veil):not(.chapter-entry-veil) button.veil-line.veil-continue::after {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+}
+
+.fullveil:not(.quote-veil):not(.chapter-entry-veil) button.veil-line.veil-continue:hover,
+.fullveil:not(.quote-veil):not(.chapter-entry-veil) button.veil-line.veil-continue:focus-visible {
+  outline: none !important;
+  color: var(--coldwhite) !important;
+  filter: none !important;
+  text-shadow: 0 0 14px rgba(222, 211, 188, .28) !important;
+}
+
+/* Chapter interludes use the same generated lettering as the other
+   “点击继续” prompts, so the chapter screen never falls back to a system font. */
+.chapter-entry-veil button.veil-line.chapter-continue {
+  width: min(60%, 285px) !important;
+  min-width: 0 !important;
+  min-height: 44px !important;
+  height: auto !important;
+  aspect-ratio: 895 / 247 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  appearance: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: none !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  filter: drop-shadow(0 7px 12px rgba(0, 0, 0, .74)) !important;
+  color: transparent !important;
+  font-size: 0 !important;
+  line-height: 0 !important;
+  cursor: pointer;
+}
+
+.chapter-entry-veil button.veil-line.chapter-continue::before {
+  content: "" !important;
+  position: absolute !important;
+  inset: 15% 9% !important;
+  display: block !important;
+  background: none !important;
+  background-image: url("../assets/images/used/components/023.webp?v=2") !important;
+  background-position: center !important;
+  background-size: contain !important;
+  background-repeat: no-repeat !important;
+  pointer-events: none !important;
+}
+
+.chapter-entry-veil button.veil-line.chapter-continue::after {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+  background-image: none !important;
+}
+
+.chapter-entry-veil button.veil-line.chapter-continue:hover,
+.chapter-entry-veil button.veil-line.chapter-continue:focus-visible {
+  outline: none !important;
+  color: transparent !important;
+  filter: brightness(1.08) drop-shadow(0 9px 15px rgba(80, 15, 15, .48)) !important;
+  transform: translateX(-50%) !important;
+}
+
+/* ============================================================
+   Narrative presentation repair
+   - steady Song-style body copy
+   - complete mobile dialogue area
+   - quiet, non-overlapping investigation guidance
+   - motivated motion only
+   ============================================================ */
+
+:root {
+  --story-song: "STSong", "Songti SC", "华文宋体", "Noto Serif SC", "SimSun", "宋体", serif;
+  --game-kai: "STKaiti", "KaiTi", "华文楷体", "楷体", "Noto Serif SC", "STSong", "SimSun", serif;
+}
+
+#dialog-text {
+  font-family: var(--story-song) !important;
+  font-weight: 400 !important;
+  letter-spacing: .035em !important;
+  line-height: 1.68 !important;
+  line-break: strict !important;
+  word-break: normal !important;
+  overflow-wrap: anywhere !important;
+  text-wrap: pretty !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain !important;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(202, 190, 166, .35) transparent;
+}
+
+#dialog-text .dialog-no-break {
+  white-space: normal !important;
+}
+
+#dialog-text .cursor {
+  width: .12em !important;
+  background: rgba(213, 204, 187, .62) !important;
+  animation-duration: 1.25s !important;
+}
+
+@media (orientation: portrait) {
+  #dialog-zone {
+    padding: 0 2.5% max(8px, env(safe-area-inset-bottom)) !important;
+  }
+
+  #dialog-box {
+    height: clamp(184px, 26dvh, 228px) !important;
+    min-height: 184px !important;
+    aspect-ratio: auto !important;
+  }
+
+  #speaker {
+    left: 7.5% !important;
+    top: 6% !important;
+    width: 38% !important;
+    height: 14% !important;
+  }
+
+  #dialog-text {
+    left: 7.5% !important;
+    right: 7.5% !important;
+    top: 24% !important;
+    bottom: 16% !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 .4em .2em 0 !important;
+    font-size: max(16px, calc(16px * var(--text-scale))) !important;
+    line-height: 1.68 !important;
+    text-align: left !important;
+  }
+
+  #dialog-auto-toggle {
+    top: 5% !important;
+    right: 7% !important;
+  }
+
+  #dialog-next {
+    right: 7% !important;
+    bottom: 3.5% !important;
+  }
+}
+
+/* The game canvas remains 9:16 even when the device is landscape. Size the
+   dialogue against that canvas instead of the device orientation. */
+#stage {
+  container-type: size;
+}
+
+#dialog-box {
+  height: clamp(210px, 26cqh, 228px) !important;
+  min-height: 210px !important;
+  aspect-ratio: auto !important;
+}
+
+#dialog-text {
+  left: 7.5% !important;
+  right: 7.5% !important;
+  top: 24% !important;
+  bottom: 16% !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 .4em .2em 0 !important;
+  text-align: left !important;
+}
+
+@container (max-height: 520px) {
+  #dialog-box {
+    height: min(56cqh, 220px) !important;
+    min-height: 0 !important;
+  }
+
+#dialog-text {
+    top: 22% !important;
+    bottom: 14% !important;
+    font-size: max(18px, calc(18px * var(--text-scale))) !important;
+    line-height: 1.66 !important;
+  }
+}
+
+/* Labels stay quiet until the player has clicked that exact hotspot.
+   Hover, keyboard focus, and hint styling only affect the circle; the hit
+   areas remain unchanged and fully accessible. */
+.hotspot .hs-label,
+.hotspot.visited .hs-label {
+  visibility: hidden !important;
+  opacity: 0 !important;
+}
+
+/* Keep hotspot names hidden until that specific circle has been inspected. */
+.hotspot.label-visible .hs-label {
+  visibility: visible !important;
+  opacity: .94 !important;
+}
+
+.hotspot:hover .hs-label,
+.hotspot:focus-visible .hs-label,
+.hotspot.hint-visible .hs-label,
+.hotspot.hint-required .hs-label {
+  visibility: hidden !important;
+  opacity: 0 !important;
+}
+
+/* Clicking is the only reveal gesture; once revealed, keep that label
+   visible while the player moves the pointer away or back over it. */
+.hotspot.label-visible .hs-label {
+  visibility: visible !important;
+  opacity: .94 !important;
+}
+
+/* A hidden dialogue must leave the visual stack immediately. This prevents
+   the previous line from showing through the first frame of exploration,
+   calls, and death feedback. */
+#dialog-box.hidden-box {
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: none !important;
+}
+
+/* Keep the live story copy readable against dark scene art and texture. */
+#dialog-text {
+  color: rgba(239, 233, 220, .98) !important;
+  text-shadow: 0 2px 5px rgba(0, 0, 0, .96), 0 0 14px rgba(0, 0, 0, .9) !important;
+}
+
+#power-wire-clues,
+#power-wire-clues > span,
+#power-wire-clues ol,
+#power-wire-status {
+  color: rgba(235, 230, 216, .96) !important;
+  text-shadow: 0 2px 5px rgba(0, 0, 0, .98), 0 0 10px rgba(0, 0, 0, .9) !important;
+}
+
+#death-rows .death-line .dl-v{
+  color: rgba(235, 226, 208, .96) !important;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, .92) !important;
+}
+
+.hotspot .hs-dot,
+#stage.scene-exploring .hotspot .hs-dot,
+#stage.scene-exploring .hotspot:not(.visited) .hs-dot {
+  animation: none !important;
+}
+
+.hotspot .hs-dot::after {
+  display: none !important;
+  animation: none !important;
+}
+
+.hotspot.hint-visible .hs-dot,
+.hotspot.hint-required .hs-dot {
+  animation: investigationBreathe 2.4s ease-in-out infinite !important;
+}
+
+.hotspot.hint-visible .hs-dot::after,
+.hotspot.hint-required .hs-dot::after {
+  display: block !important;
+  animation: investigationRipple 2.2s ease-out infinite !important;
+}
+
+/* The grain is a material texture, not a constantly crawling video layer. */
+.fx-noise {
+  opacity: .032 !important;
+  animation: none !important;
+}
+
+/* Story frames use hard image/color cuts so the veil never shows through as a
+   gray flash. Deliberate zoom motion remains available. */
+#cg-veil.cg-rapid #cg-image {
+  transition: none !important;
+  transform: scale(1) !important;
+}
+
+#cg-veil:not(.cg-rapid) #cg-image {
+  transition:
+    opacity var(--cg-opacity-duration, 0ms) linear,
+    transform 2.4s ease-out !important;
+}
+
+/* Garage chase — restore the original flat board as a true 9:16 scene.
+   This final layer intentionally overrides the former framed 16:9/card treatment. */
+#qte-veil.qte-chase-mode {
+  position: fixed !important;
+  z-index: 3200 !important;
+  inset: 0 !important;
+}
+
+#qte-veil.qte-chase-mode::after {
+  content: none !important;
+  display: none !important;
+}
+
+#qte-veil.qte-chase-mode #qte-backdrop {
+  display: none !important;
+}
+
+#qte-veil.qte-chase-mode #qte-box {
+  filter: none !important;
+}
+
+#qte-veil.qte-chase-mode #qte-chase-board:not([hidden]) {
+  min-width: 0 !important;
+  min-height: 0 !important;
+  box-sizing: border-box !important;
+}
+
+#qte-veil.qte-chase-mode .qte-chase-head {
+  border-radius: 0 !important;
+  color: rgba(240, 230, 208, .95) !important;
+  backdrop-filter: none !important;
+}
+
+#qte-veil.qte-chase-mode .qte-chase-head strong {
+}
+
+#qte-veil.qte-chase-mode .qte-chase-objective {
+  grid-area: objective;
+  display: block !important;
+  min-width: 0 !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+}
+
+#qte-veil.qte-chase-mode #qte-chase-timer {
+}
+
+#qte-veil.qte-chase-mode #qte-chase-restart {
+}
+
+#qte-veil.qte-chase-mode .qte-chase-head strong,
+#qte-veil.qte-chase-mode .qte-chase-head b,
+#qte-veil.qte-chase-mode .qte-chase-objective,
+#qte-veil.qte-chase-mode #qte-chase-restart {
+  color: rgba(240, 230, 208, .95) !important;
+  font-family: "STKaiti", "KaiTi", "FZKai-Z03", var(--serif) !important;
+  font-size: clamp(11px, 1.55vmin, 16px) !important;
+  font-weight: 600 !important;
+  line-height: 1.35 !important;
+  letter-spacing: .06em !important;
+  text-shadow: 0 2px 5px #000, 0 0 8px rgba(0, 0, 0, .9) !important;
+}
+
+#qte-veil.qte-chase-mode #qte-chase-timer {
+  color: rgba(227, 201, 151, .98) !important;
+  white-space: nowrap !important;
+}
+
+#qte-veil.qte-chase-mode #qte-chase-restart,
+#qte-veil.qte-chase-mode #qte-chase-restart:hover,
+#qte-veil.qte-chase-mode #qte-chase-restart:focus-visible {
+}
+
+#qte-veil.qte-chase-mode #qte-chase-restart:focus-visible {
+  outline: 1px solid rgba(238, 218, 176, .72) !important;
+  outline-offset: 3px !important;
+}
+
+#qte-veil.qte-chase-mode #qte-chase-map {
+}
+
+#qte-veil.qte-chase-mode #qte-chase-lines {
+}
+
+#qte-veil.qte-chase-mode #qte-chase-nodes {
+}
+
+#qte-veil.qte-chase-mode .qte-chase-node,
+#qte-veil.qte-chase-mode .qte-chase-node-exit {
+}
+
+#qte-veil.qte-chase-mode .qte-chase-node::before {
+  content: "" !important;
+  position: absolute !important;
+  z-index: -1 !important;
+  inset: 22% !important;
+  display: block !important;
+  width: auto !important;
+  height: auto !important;
+  border: 1.5px solid rgba(224, 211, 181, .85) !important;
+  border-radius: 50% !important;
+  background: rgba(5, 7, 7, .84) !important;
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, .62), 0 2px 5px rgba(0, 0, 0, .88) !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+#qte-veil.qte-chase-mode .qte-chase-node::after {
+  content: none !important;
+  display: none !important;
+}
+
+#qte-veil.qte-chase-mode .qte-chase-node img,
+#qte-veil.qte-chase-mode .qte-chase-node-exit img {
+  position: relative !important;
+  z-index: 1 !important;
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  border-radius: 50% !important;
+  opacity: .9 !important;
+  filter: brightness(.96) contrast(1.08) saturate(.72) drop-shadow(0 2px 4px rgba(0, 0, 0, .92)) !important;
+}
+
+#qte-veil.qte-chase-mode .qte-chase-node span {
+  position: absolute !important;
+  z-index: 4 !important;
+  top: calc(100% - 1px) !important;
+  left: 50% !important;
+  display: block !important;
+  width: max-content !important;
+  min-width: 0 !important;
+  max-width: 106px !important;
+  padding: 2px 4px !important;
+  overflow: visible !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  color: rgba(226, 215, 193, .72) !important;
+  background: rgba(1, 3, 3, .4) !important;
+  box-shadow: none !important;
+  font-family: "STKaiti", "KaiTi", "FZKai-Z03", var(--serif) !important;
+  font-size: clamp(9px, 1.2vmin, 12px) !important;
+  font-weight: 600 !important;
+  line-height: 1.15 !important;
+  letter-spacing: .02em !important;
+  text-align: center !important;
+  white-space: normal !important;
+  text-shadow: 0 2px 4px #000, 0 0 7px #000 !important;
+  opacity: .72 !important;
+  transform: translateX(-50%) !important;
+}
+
+#qte-veil.qte-chase-mode .qte-chase-node.is-reachable,
+#qte-veil.qte-chase-mode .qte-chase-node-exit.is-reachable {
+  cursor: pointer !important;
+  opacity: 1 !important;
+}
+
+#qte-veil.qte-chase-mode .qte-chase-node.is-reachable::before {
+  border-color: rgba(255, 236, 193, .98) !important;
+  background: rgba(67, 47, 21, .88) !important;
+  box-shadow: 0 0 0 4px rgba(219, 177, 100, .16), 0 0 12px rgba(235, 196, 121, .76) !important;
+}
+
+#qte-veil.qte-chase-mode .qte-chase-node.is-reachable img {
+  opacity: 1 !important;
+  filter: brightness(1.2) contrast(1.08) saturate(.92) drop-shadow(0 0 7px rgba(229, 194, 126, .6)) !important;
+}
+
+#qte-veil.qte-chase-mode .qte-chase-node.is-reachable span {
+  color: rgba(250, 232, 197, .98) !important;
+  background: rgba(3, 4, 4, .72) !important;
+  opacity: 1 !important;
+}
+
+#qte-veil.qte-chase-mode .qte-chase-node-exit::before {
+  inset: 16% !important;
+  border: 3px double rgba(218, 233, 200, .96) !important;
+  background: rgba(20, 38, 26, .82) !important;
+  box-shadow: 0 0 10px rgba(132, 190, 112, .4) !important;
+}
+
+#qte-veil.qte-chase-mode .qte-chase-node.is-reachable:hover,
+#qte-veil.qte-chase-mode .qte-chase-node.is-reachable:focus-visible,
+#qte-veil.qte-chase-mode .qte-chase-node-exit.is-reachable:hover,
+#qte-veil.qte-chase-mode .qte-chase-node-exit.is-reachable:focus-visible {
+  outline: none !important;
+  transform: translate(-50%, -50%) scale(1.08) !important;
+}
+
+#qte-veil.qte-chase-mode .qte-chase-token {
+}
+
+#qte-veil.qte-chase-mode .qte-chase-token-enemy {
+}
+
+#qte-veil.qte-chase-mode #qte-chase-status {
+  max-width: none !important;
+}
+
+@media (orientation: portrait) and (max-width: 680px) {
+  #qte-veil.qte-chase-mode #qte-box {
+    width: min(100vw, calc(100dvh * 9 / 16)) !important;
+    height: min(100dvh, calc(100vw * 16 / 9)) !important;
+  }
+
+  #qte-veil.qte-chase-mode .qte-chase-head {
+    inset-inline: 3% !important;
+    gap: 3px 8px !important;
+    padding-top: 5px !important;
+  }
+
+  #qte-veil.qte-chase-mode .qte-chase-head strong,
+  #qte-veil.qte-chase-mode .qte-chase-head b,
+  #qte-veil.qte-chase-mode .qte-chase-objective,
+  #qte-veil.qte-chase-mode #qte-chase-restart {
+    font-size: 10.5px !important;
+  }
+
+  #qte-veil.qte-chase-mode #qte-chase-map {
+    inset: 10% 2.5% 8.5% !important;
+  }
+
+  #qte-veil.qte-chase-mode .qte-chase-node,
+  #qte-veil.qte-chase-mode .qte-chase-node-exit {
+    width: 42px !important;
+    height: 42px !important;
+    min-width: 42px !important;
+    min-height: 42px !important;
+    padding: 6px !important;
+  }
+
+  #qte-veil.qte-chase-mode .qte-chase-node span {
+    max-width: 82px !important;
+    font-size: 9px !important;
+  }
+
+  #qte-veil.qte-chase-mode .qte-chase-token {
+    width: 68px !important;
+    height: 68px !important;
+  }
+
+  #qte-veil.qte-chase-mode #qte-chase-status {
+    right: 3% !important;
+    left: 3% !important;
+    padding-block: 6px !important;
+    font-size: 10px !important;
+  }
+}
+
+/* Death report — the legacy landscape frame ratio compressed six records into
+   a 179px-tall card on portrait phones. Give the report a real vertical track,
+   keep the three recovery-critical rows visible, and let optional history
+   expand inside the scrollable record area. */
+#death-card {
+  display: grid !important;
+  grid-template-rows: auto auto minmax(0, 1fr) auto !important;
+  width: min(calc(100% - 24px), 941px) !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-width: 941px !important;
+  max-height: calc(100% - 16px) !important;
+  aspect-ratio: 941 / 1672 !important;
+  padding: clamp(28px, 4vmin, 44px) clamp(24px, 4.6vw, 52px) clamp(22px, 3.5vmin, 36px) !important;
+  overflow: hidden !important;
+}
+
+#death-head {
+  height: auto !important;
+  margin: 0 auto clamp(8px, 1.5vmin, 14px) !important;
+}
+
+#death-head img,
+#death-veil #death-head img {
+  width: clamp(138px, 23vmin, 190px) !important;
+  max-height: clamp(48px, 8vmin, 70px) !important;
+}
+
+#death-rows,
+#death-veil #death-rows {
+  align-content: start !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  padding: clamp(4px, 1vmin, 9px) clamp(2px, .8vw, 8px) !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain !important;
+  scrollbar-width: thin !important;
+  scrollbar-color: rgba(151, 129, 96, .42) transparent !important;
+}
+
+#death-rows .death-line {
+  grid-template-columns: clamp(82px, 18%, 128px) minmax(0, 1fr) !important;
+  gap: clamp(12px, 2.2vw, 26px) !important;
+  min-height: clamp(58px, 7.2vmin, 72px) !important;
+  padding: clamp(8px, 1.2vmin, 12px) 4px !important;
+}
+
+#death-rows .death-line .dl-v {
+  min-width: 0 !important;
+  overflow-wrap: anywhere !important;
+  word-break: break-word !important;
+}
+
+#death-rows .death-line.death-cause .dl-v {
+  font-size: clamp(18px, 2.5vmin, 24px) !important;
+  line-height: 1.42 !important;
+}
+
+#death-rows .death-line.death-action .dl-v,
+#death-rows .death-line.death-hint .dl-v {
+  font-size: clamp(14px, 1.9vmin, 18px) !important;
+  line-height: 1.55 !important;
+}
+
+#death-btns {
+  width: 100% !important;
+  min-width: 0 !important;
+  margin-top: clamp(10px, 1.6vmin, 16px) !important;
+  padding-bottom: 0 !important;
+}
+
+#death-btns #death-back {
+  width: min(82%, 290px) !important;
+  min-height: clamp(50px, 6.4vmin, 62px) !important;
+}
+
+@media (orientation: portrait) and (max-width: 680px) {
+  #death-card {
+    width: calc(100% - 24px) !important;
+    height: auto !important;
+    min-height: 0 !important;
+    aspect-ratio: 941 / 1672 !important;
+    padding: 28px 18px 22px !important;
+  }
+
+  #death-rows .death-line {
+    grid-template-columns: 82px minmax(0, 1fr) !important;
+    gap: 12px !important;
+    min-height: 64px !important;
+    padding-inline: 2px !important;
+  }
+
+  #death-rows .death-label-text {
+    font-size: 17px !important;
+  }
+
+  #death-rows .death-line.death-cause .dl-v {
+    font-size: 18px !important;
+  }
+
+  #death-rows .death-line.death-action .dl-v,
+  #death-rows .death-line.death-hint .dl-v {
+    font-size: 14px !important;
+  }
+
+  #death-btns #death-back {
+    width: min(88%, 270px) !important;
+  }
+}
+
+/* Chapter close: show the chapter record on the same portrait paper used by
+   the death report. The separate curtain page remains the final screen. */
+.ending-veil-a0.ending-page-summary .ending-summary-card {
+  justify-content: stretch !important;
+  width: min(calc(100% - 24px), 430px) !important;
+  aspect-ratio: 941 / 1672 !important;
+  padding: 13% 11% 8% !important;
+  background: #100b0a url("../assets/images/used/components/028.webp") center / 100% 100% no-repeat !important;
+}
+
+.ending-veil-a0.ending-page-summary .ending-chapter-summary {
+  max-height: none !important;
+  padding: 0 1% !important;
+}
+
+.ending-veil-a0.ending-page-summary .ending-summary-section {
+  margin-bottom: 2% !important;
+  padding-bottom: 1.6% !important;
+}
+
+.ending-veil-a0.ending-page-summary .ending-summary-section p {
+  font-size: clamp(12.5px, 3.2vw, 16px) !important;
+  line-height: 1.5 !important;
+}
+
+.ending-veil-a0.ending-page-summary .ending-summary-list {
+  gap: 2px !important;
+}
+
+.ending-veil-a0.ending-page-summary .ending-card #ending-btns {
+  position: static !important;
+  width: 100% !important;
+  margin: 10px 0 0 !important;
+  transform: none !important;
+}
+
+/* The summary continue prompt is frameless lettering, matching the
+   text-only home-return lettering on the final page. No plaque box. */
+.ending-veil-a0.ending-page-summary #end-continue.ending-continue-button {
+  position: relative;
+  width: min(70%, 230px) !important;
+  margin-inline: auto;
+  min-height: 48px !important;
+  aspect-ratio: 895 / 247 !important;
+  padding: 0 !important;
+  border: 0;
+  background: transparent none !important;
+  box-shadow: none;
+  overflow: hidden;
+  filter: drop-shadow(0 4px 7px rgba(0, 0, 0, .72)) !important;
+}
+
+.ending-veil-a0.ending-page-summary #end-continue.ending-continue-button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("../assets/images/used/components/118.webp") center / contain no-repeat;
+  pointer-events: none;
+}
+
+.ending-veil-a0.ending-page-summary #end-continue.ending-continue-button:hover,
+.ending-veil-a0.ending-page-summary #end-continue.ending-continue-button:focus-visible {
+  filter: brightness(1.12) drop-shadow(0 5px 9px rgba(0, 0, 0, .8)) !important;
+}
+
+@media (orientation: landscape) and (max-height: 620px) {
+  #death-card {
+    width: min(calc(100% - 24px), 941px) !important;
+    height: auto !important;
+    min-height: 0 !important;
+    aspect-ratio: 941 / 1672 !important;
+    padding: 14px 38px 12px !important;
+  }
+
+  #death-head img,
+  #death-veil #death-head img {
+    max-height: 38px !important;
+  }
+
+  #death-rows .death-line {
+    min-height: 42px !important;
+    padding-block: 4px !important;
+  }
+}
+
+/* The stage remains portrait when the phone rotates. Container sizing keeps
+   the report inside that narrow canvas instead of using the device width. */
+@container (max-width: 360px) {
+  #death-card {
+    width: calc(100% - 12px) !important;
+    padding-inline: 12px !important;
+  }
+
+  #death-rows,
+  #death-veil #death-rows {
+    width: 100% !important;
+    padding-inline: 0 !important;
+  }
+
+  #death-rows .death-line {
+    grid-template-columns: 72px minmax(0, 1fr) !important;
+    gap: 8px !important;
+    padding-inline: 0 !important;
+  }
+
+  #death-rows .death-label-text {
+    font-size: 14px !important;
+  }
+
+  #death-btns #death-back {
+    width: min(90%, 220px) !important;
+  }
+}
+
+/* 保留 CG 点击区域，只隐藏覆盖在画面上的大矩形框。 */
+#cg-hotspot,
+#cg-hotspot.is-ready,
+#cg-hotspot.is-ready:hover,
+#cg-hotspot.is-ready:focus-visible {
+  border: 0 !important;
+  outline: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  filter: none !important;
+  transform: none !important;
+}
+
+/* 一个点击区只保留一份明确文案，避免“点击查看”与具体目标重复。 */
+#cg-veil.cg-hotspot-step #cg-hotspot::before,
+#cg-veil.cg-hotspot-step #cg-hotspot::after {
+  content: none !important;
+  display: none !important;
+}
+
+/* CG 过场说明只保留文字，不显示底框素材。 */
+#cg-caption {
+  width: min(78%, 560px) !important;
+  min-height: 0 !important;
+  aspect-ratio: auto !important;
+  padding: 0 12px !important;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  filter: none !important;
+  line-height: 1.55 !important;
+  white-space: normal !important;
+  overflow: visible !important;
+}
+
+/* Garage chase final reference lock:
+   the user's original flat cloth board, hollow circles and Q-version characters. */
+#qte-veil.qte-chase-mode {
+  padding: 0 !important;
+  overflow: hidden !important;
+  background: #090806 !important;
+}
+
+#qte-veil.qte-chase-mode #qte-box {
+  position: relative !important;
+  display: block !important;
+  width: min(100vw, calc(100dvh * 9 / 16)) !important;
+  height: min(100dvh, calc(100vw * 16 / 9)) !important;
+  max-width: none !important;
+  max-height: none !important;
+  aspect-ratio: 9 / 16 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: #17140f !important;
+  box-shadow: none !important;
+}
+
+#qte-veil.qte-chase-mode #qte-chase-board:not([hidden]) {
+  position: absolute !important;
+  z-index: 4 !important;
+  inset: 0 !important;
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background:
+    linear-gradient(180deg, rgba(6, 5, 4, .42), transparent 12% 86%, rgba(5, 4, 3, .48)),
+    linear-gradient(90deg, rgba(0, 0, 0, .18), transparent 15% 85%, rgba(0, 0, 0, .18)),
+    url("../assets/images/used/components/127.webp?v=1") center / cover no-repeat !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+
+#qte-veil.qte-chase-mode .qte-chase-head {
+  position: absolute !important;
+  z-index: 9 !important;
+  inset: max(9px, env(safe-area-inset-top)) 4% auto !important;
+  display: grid !important;
+  align-items: center !important;
+  min-height: 0 !important;
+  padding: 4px 0 7px !important;
+  border: 0 !important;
+  background: linear-gradient(180deg, rgba(12, 10, 8, .46), transparent) !important;
+  box-shadow: none !important;
+}
+
+#qte-veil.qte-chase-mode .qte-chase-head strong {
+  grid-area: turn !important;
+  justify-self: start !important;
+}
+
+#qte-veil.qte-chase-mode #qte-chase-timer {
+  grid-area: timer !important;
+  justify-self: center !important;
+}
+
+#qte-veil.qte-chase-mode #qte-chase-restart {
+  grid-area: restart !important;
+  justify-self: end !important;
+}
+
+#qte-veil.qte-chase-mode .qte-chase-objective {
+  position: absolute !important;
+  z-index: 9 !important;
+  right: 4% !important;
+  bottom: 52px !important;
+  left: 4% !important;
+  width: auto !important;
+  color: rgba(238, 232, 218, .97) !important;
+  font-family: "STKaiti", "KaiTi", "FZKai-Z03", var(--serif) !important;
+  font-size: clamp(18px, 4.4vw, 24px) !important;
+  font-weight: 600 !important;
+  line-height: 1.5 !important;
+  letter-spacing: .05em !important;
+  text-align: center !important;
+  text-shadow: 0 2px 6px #000, 0 0 12px #000 !important;
+  white-space: normal !important;
+  pointer-events: none !important;
+}
+
+#qte-veil.qte-chase-mode .qte-chase-head strong,
+#qte-veil.qte-chase-mode .qte-chase-head b,
+#qte-veil.qte-chase-mode #qte-chase-restart {
+  color: rgba(232, 225, 210, .94) !important;
+  font-family: "STKaiti", "KaiTi", "FZKai-Z03", var(--serif) !important;
+  font-size: clamp(13px, 3.15vw, 16px) !important;
+  font-weight: 600 !important;
+  line-height: 1.4 !important;
+  letter-spacing: .05em !important;
+  text-shadow: 0 2px 5px #000 !important;
+}
+
+#qte-veil.qte-chase-mode #qte-chase-restart,
+#qte-veil.qte-chase-mode #qte-chase-restart:hover,
+#qte-veil.qte-chase-mode #qte-chase-restart:focus-visible {
+  width: auto !important;
+  min-width: 0 !important;
+  min-height: 28px !important;
+  margin: 0 !important;
+  padding: 0 2px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  filter: none !important;
+  transform: none !important;
+}
+
+#qte-veil.qte-chase-mode #qte-chase-map {
+  position: absolute !important;
+  z-index: 5 !important;
+  width: auto !important;
+  height: auto !important;
+  min-height: 0 !important;
+  overflow: visible !important;
+  isolation: isolate !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+#qte-veil.qte-chase-mode #qte-chase-lines {
+  position: absolute !important;
+  z-index: 1 !important;
+  inset: 0 !important;
+  opacity: 1 !important;
+  filter: none !important;
+}
+
+#qte-veil.qte-chase-mode #qte-chase-nodes {
+  position: absolute !important;
+  z-index: 2 !important;
+  inset: 0 !important;
+}
+
+#qte-veil.qte-chase-mode .qte-chase-node,
+#qte-veil.qte-chase-mode .qte-chase-node-exit {
+  width: clamp(44px, 5.1vmin, 52px) !important;
+  height: clamp(44px, 5.1vmin, 52px) !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: visible !important;
+  appearance: none !important;
+  border: 2px solid rgba(211, 209, 199, .38) !important;
+  border-radius: 50% !important;
+  background: rgba(12, 11, 9, .12) !important;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, .58) !important;
+  opacity: 1 !important;
+  filter: none !important;
+  transform: translate(-50%, -50%) !important;
+}
+
+#qte-veil.qte-chase-mode .qte-chase-node::before,
+#qte-veil.qte-chase-mode .qte-chase-node::after,
+#qte-veil.qte-chase-mode .qte-chase-node img,
+#qte-veil.qte-chase-mode .qte-chase-node span {
+  content: none !important;
+  display: none !important;
+}
+
+#qte-veil.qte-chase-mode .qte-chase-node-exit {
+  border: 3px double rgba(208, 213, 200, .58) !important;
+}
+
+#qte-veil.qte-chase-mode .qte-chase-node.is-reachable {
+  cursor: pointer !important;
+  border-color: rgba(242, 238, 222, .98) !important;
+  background: rgba(39, 35, 27, .3) !important;
+  box-shadow:
+    0 0 0 3px rgba(229, 222, 199, .06),
+    0 0 10px rgba(232, 225, 204, .24),
+    0 2px 5px rgba(0, 0, 0, .7) !important;
+}
+
+#qte-veil.qte-chase-mode .qte-chase-node.is-enemy-node {
+  border-color: rgba(139, 77, 65, .56) !important;
+  background: rgba(67, 23, 18, .18) !important;
+}
+
+#qte-veil.qte-chase-mode .qte-chase-node.is-reachable.is-enemy-node {
+  border-color: rgba(164, 82, 67, .76) !important;
+  box-shadow: 0 0 9px rgba(124, 37, 28, .32) !important;
+}
+
+#qte-veil.qte-chase-mode .qte-chase-node.is-reachable:hover,
+#qte-veil.qte-chase-mode .qte-chase-node.is-reachable:focus-visible {
+  outline: none !important;
+  transform: translate(-50%, -50%) scale(1.06) !important;
+}
+
+#qte-veil.qte-chase-mode .qte-chase-token {
+  position: absolute !important;
+  z-index: 6 !important;
+  width: clamp(64px, 10.8vmin, 108px) !important;
+  height: clamp(64px, 10.8vmin, 108px) !important;
+  max-width: none !important;
+  max-height: none !important;
+  aspect-ratio: 1 / 1 !important;
+  object-fit: contain !important;
+  object-position: center !important;
+  transform: translate(-50%, -56%) !important;
+  filter: brightness(1.02) contrast(1.08) saturate(.74) drop-shadow(0 7px 8px rgba(0, 0, 0, .92)) !important;
+}
+
+#qte-veil.qte-chase-mode .qte-chase-token-enemy {
+  z-index: 5 !important;
+  filter: brightness(.92) contrast(1.1) saturate(.7) drop-shadow(0 7px 9px rgba(61, 10, 8, .9)) !important;
+}
+
+#qte-veil.qte-chase-mode #qte-chase-status {
+  position: absolute !important;
+  z-index: 9 !important;
+  right: 4% !important;
+  bottom: max(10px, env(safe-area-inset-bottom)) !important;
+  left: 4% !important;
+  width: auto !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 3px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  color: rgba(207, 200, 186, .84) !important;
+  background: none !important;
+  box-shadow: none !important;
+  font-family: "STKaiti", "KaiTi", "FZKai-Z03", var(--serif) !important;
+  font-size: clamp(14px, 3.3vw, 18px) !important;
+  font-weight: 500 !important;
+  line-height: 1.5 !important;
+  letter-spacing: .04em !important;
+  text-align: center !important;
+  text-shadow: 0 2px 5px #000 !important;
+}
+
+@media (orientation: portrait) and (max-width: 680px) {
+  #qte-veil.qte-chase-mode .qte-chase-head {
+    inset-inline: 3% !important;
+  }
+
+  #qte-veil.qte-chase-mode .qte-chase-head strong,
+  #qte-veil.qte-chase-mode .qte-chase-head b,
+  #qte-veil.qte-chase-mode #qte-chase-restart {
+    font-size: clamp(13px, 3.2vw, 15px) !important;
+  }
+
+  #qte-veil.qte-chase-mode #qte-chase-map {
+    inset: 8% 2.5% 6.5% !important;
+  }
+
+  #qte-veil.qte-chase-mode .qte-chase-token {
+    width: 64px !important;
+    height: 64px !important;
+  }
+}
+
+/* ---------- Simplified mobile interaction contract ---------- */
+
+#choice-title.is-text-fallback {
+  width: min(86vw, 620px) !important;
+  min-height: 0 !important;
+  height: auto !important;
+  margin-bottom: 8px !important;
+  padding-inline: 12px !important;
+  text-align: center !important;
+}
+
+#choice-title .choice-title-fallback {
+  display: block !important;
+  max-width: 100% !important;
+  font-family: "STXingkai", var(--game-kai) !important;
+  font-size: 24px !important;
+  font-weight: 700 !important;
+  line-height: 1.42 !important;
+  letter-spacing: 0 !important;
+  word-break: normal !important;
+  overflow-wrap: anywhere !important;
+  text-wrap: balance;
+}
+
+#choice-timeout-hint {
+  margin: 0 0 8px !important;
+  color: rgba(219, 208, 187, .78) !important;
+  font: 500 clamp(12px, 3vw, 15px)/1.4 "STSong", "Songti SC", "SimSun", var(--serif) !important;
+  letter-spacing: .08em !important;
+  text-align: center !important;
+}
+
+#choice-timeout-hint[hidden] {
+  display: none !important;
+}
+
+/* ========================================================================== 
+   2026-08-01 · 极简交互清晰度收口
+   顶部只放操作说明，中部留给画面与点击目标，底部只放当前状态。
+   ========================================================================== */
+
+/* 调查说明：水平居中并固定在画面中下部，避开上方场景标题。 */
+#scene-action-hint {
+  inset: 68% auto auto 50% !important;
+  display: block !important;
+  box-sizing: border-box !important;
+  width: calc(100% - 40px) !important;
+  max-width: none !important;
+  height: auto !important;
+  min-height: 0 !important;
+  padding: 0 20px !important;
+  color: rgba(235, 230, 217, .94) !important;
+  font-family: var(--game-kai) !important;
+  font-size: clamp(18px, 3.1vmin, 28px) !important;
+  font-weight: 400 !important;
+  line-height: 1.5 !important;
+  letter-spacing: .08em !important;
+  text-align: center !important;
+  text-shadow: 0 2px 7px #000, 0 0 16px rgba(0, 0, 0, .92) !important;
+  transform: translateX(-50%) !important;
+  pointer-events: none !important;
+}
+
+#scene-action-hint[hidden] {
+  display: none !important;
+}
+
+#scene-action-hint > span {
+  display: inline !important;
+  width: auto !important;
+  max-width: 100% !important;
+  margin: 0 auto !important;
+  white-space: normal !important;
+  text-align: center !important;
+}
+
+/* 初始只展示白圈；点击后立即显示对应标签。 */
+#scene-holder.hotspot-label-intro .hotspot:not(.visited) .hs-label {
+  visibility: hidden !important;
+  opacity: 0 !important;
+}
+
+#scene-holder.hotspot-label-intro .hotspot.label-visible .hs-label {
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+#stage.scene-exploring .hotspot:not(.visited) .hs-dot {
+  animation: investigationBreathe 2.6s ease-in-out infinite !important;
+}
+
+#stage.scene-exploring .hotspot:not(.visited) .hs-dot::after {
+  display: block !important;
+  animation: investigationRipple 2.6s ease-out infinite !important;
+}
+
+#stage.scene-exploring .hotspot.is-activating .hs-dot {
+  animation: investigationTap .26s ease-out both !important;
+}
+
+@keyframes investigationTap {
+  0% { transform: scale(1); }
+  45% { transform: scale(.78); }
+  100% { transform: scale(1); }
+}
+
+/* S03 的任务文字放到下端；换行由剧情数据控制。 */
+#stage[data-scene-id="S03"].scene-exploring #goal-hint,
+#stage[data-scene-id="S03"].scene-exploring #goal-hint.is-floating-visible,
+#stage[data-scene-id="S03"].scene-exploring #goal-hint.is-fading {
+  top: auto !important;
+  right: auto !important;
+  bottom: 16% !important;
+  left: 50% !important;
+  width: min(78%, 520px) !important;
+  max-width: min(78%, 520px) !important;
+  text-align: center !important;
+  transform: translateX(-50%) !important;
+}
+
+/* 闻味固定三区：说明在上、气味在画面中、技能与进度在下。 */
+#btn-smell.smell-skill,
+#btn-smell.smell-skill:hover,
+#btn-smell.smell-skill:focus-visible,
+#btn-smell.smell-skill.active,
+#btn-smell.smell-skill.active:hover {
+  top: auto !important;
+  right: 6% !important;
+  bottom: 6% !important;
+  left: auto !important;
+  transform: none !important;
+}
+
+#smell-action-hint {
+  inset: 11% 0 auto !important;
+  display: grid !important;
+  justify-items: center !important;
+  gap: 3px !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 20px !important;
+  background: none !important;
+  transform: none !important;
+  text-align: center !important;
+  pointer-events: none !important;
+}
+
+#smell-action-hint[hidden] {
+  display: none !important;
+}
+
+#smell-action-hint strong {
+  font-family: var(--game-kai) !important;
+  font-size: clamp(18px, 3vmin, 27px) !important;
+  line-height: 1.4 !important;
+  letter-spacing: .07em !important;
+}
+
+#smell-action-hint span {
+  color: rgba(218, 213, 201, .84) !important;
+  font-family: var(--game-kai) !important;
+  font-size: clamp(13px, 2.15vmin, 18px) !important;
+  line-height: 1.45 !important;
+  letter-spacing: .03em !important;
+}
+
+/* 长按只更新底部进度，不改变气味本身的位置或动画相位。 */
+#stage.smelling .smell-orb.deep-charging {
+  animation: smellPulse 3.2s ease-in-out var(--smell-delay) infinite !important;
+}
+
+#stage.smelling .smell-orb.deep-charging + .smell-tag.hold-progress,
+#stage.smelling .smell-orb.scatter-charging + .smell-tag.hold-progress {
+  position: absolute !important;
+  top: auto !important;
+  right: auto !important;
+  bottom: 17% !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+}
+
+/* 追逐：固定列宽防止文字位移；路线集中到中段且只保留一个出口。 */
+#qte-veil.qte-chase-mode .qte-chase-head {
+  grid-template-columns: 5.8em minmax(0, 1fr) 5.8em !important;
+  grid-template-areas: "turn timer restart" !important;
+  gap: 8px !important;
+}
+
+#qte-veil.qte-chase-mode #qte-chase-restart,
+#qte-veil.qte-chase-mode #qte-chase-restart:hover,
+#qte-veil.qte-chase-mode #qte-chase-restart:focus,
+#qte-veil.qte-chase-mode #qte-chase-restart:focus-visible,
+#qte-veil.qte-chase-mode #qte-chase-restart:active {
+  width: 5.8em !important;
+  min-width: 5.8em !important;
+  padding: 0 !important;
+  border: 0 !important;
+  outline: 0 !important;
+  outline-offset: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  filter: none !important;
+  transform: none !important;
+  text-align: right !important;
+}
+
+#qte-veil.qte-chase-mode #qte-chase-restart:focus-visible {
+  color: rgba(249, 242, 222, 1) !important;
+  text-decoration: underline !important;
+  text-underline-offset: .25em !important;
+}
+
+#qte-veil.qte-chase-mode #qte-chase-map {
+  inset: 10% 3% 17% !important;
+}
+
+@media (orientation: portrait) and (max-width: 680px) {
+  #qte-veil.qte-chase-mode #qte-chase-map {
+    inset: 10% 3% 17% !important;
+  }
+}
+
+/* 摇动反击的红线改为一条有含义的低对比剩余时间线。 */
+#qte-veil.qte-mode-shake #qte-time-trace {
+  height: 2px !important;
+  border: 0 !important;
+  background: rgba(221, 214, 198, .16) !important;
+  box-shadow: none !important;
+}
+
+#qte-veil.qte-mode-shake #qte-time-trace > i {
+  background: rgba(215, 205, 180, .78) !important;
+  box-shadow: none !important;
+}
+
+#qte-veil.qte-mode-shake #qte-time-trace > b {
+  display: none !important;
+}
+
+#qte-veil.qte-mode-shake #qte-action-count {
+  color: rgba(232, 225, 210, .9) !important;
+  font-family: var(--game-kai) !important;
+  font-size: clamp(13px, 2.7vmin, 18px) !important;
+  font-variant-numeric: tabular-nums !important;
+  letter-spacing: .06em !important;
+  text-shadow: 0 2px 6px #000 !important;
+}
+
+/* 选择只保留文字、轻边线与明确的可点击高度。 */
+#choice-opts {
+  gap: 12px !important;
+}
+
+#choice-veil .choice-btn,
+#choice-veil #choice-opts.choice-two-up .choice-btn,
+#choice-veil .choice-btn:hover,
+#choice-veil .choice-btn:focus-visible,
+#choice-veil .choice-btn:active {
+  width: min(82vw, 560px) !important;
+  min-height: 52px !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 13px 18px !important;
+  border: 1px solid rgba(221, 214, 198, .34) !important;
+  border-radius: 2px !important;
+  outline: none !important;
+  background: rgba(7, 7, 7, .72) !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  filter: none !important;
+  color: rgba(235, 230, 218, .94) !important;
+  font-family: var(--game-kai) !important;
+  font-size: clamp(17px, 3.2vmin, 24px) !important;
+  line-height: 1.45 !important;
+  letter-spacing: .08em !important;
+  transform: none !important;
+}
+
+#choice-veil .choice-btn::before,
+#choice-veil .choice-btn::after {
+  display: none !important;
+  content: none !important;
+}
+
+#choice-veil .choice-btn:hover,
+#choice-veil .choice-btn:focus-visible {
+  border-color: rgba(238, 230, 211, .72) !important;
+  color: #f3ecdc !important;
+}
+
+#choice-veil .choice-btn.risky {
+  border-color: rgba(157, 92, 79, .42) !important;
+  color: rgba(231, 218, 207, .9) !important;
+}
+
+/* ---------- Requested final surface cleanup ---------- */
+
+/* The three-slot archive surface is removed from the player-facing menu. */
+#menu-stack #btn-saves,
+#save-veil {
+  display: none !important;
+}
+
+/* Keep settings on the transparent paper frame used by the original UI. */
+#set-veil .settings-panel {
+  width: min(82%, 382px) !important;
+  max-width: 382px !important;
+  max-height: 82% !important;
+  aspect-ratio: 1162 / 1354 !important;
+  padding: 8.5% 9% 9.5% !important;
+  background: transparent url("../assets/images/used/components/136.webp?v=1") center / 100% 100% no-repeat !important;
+}
+
+#set-veil {
+  background: rgba(1, 1, 2, .93) !important;
+  backdrop-filter: blur(9px) saturate(.62) !important;
+}
+
+/* Exploration continuation is text only, like the chapter continuation. */
+#explore-continue,
+#explore-continue:hover,
+#explore-continue:focus-visible,
+#explore-continue:active {
+  min-width: 0 !important;
+  min-height: 44px !important;
+  height: auto !important;
+  padding: 0 .8em !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: none !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  color: var(--coldwhite) !important;
+  font-family: var(--game-kai) !important;
+  font-size: clamp(18px, 3.4vmin, 28px) !important;
+  line-height: 2.1 !important;
+  letter-spacing: .08em !important;
+  text-shadow: 0 2px 7px #000, 0 0 14px rgba(0, 0, 0, .88) !important;
+  transform: translateX(-50%) !important;
+}
+
+/* Keep the dialogue legible in the short container used by mobile H5. */
+#dialog-text {
+  font-size: max(18px, calc(18px * var(--text-scale))) !important;
+}
+
+
+#stage.scene-exploring #goal-hint .scene-float-copy {
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  text-align: center !important;
+  text-shadow: 0 2px 3px #000, 0 0 14px #000, 0 0 32px rgba(0, 0, 0, .96) !important;
+}
+
+/* 旧版纸框内部的字图比例与按钮间距。 */
+#set-veil .settings-panel .panel-head {
+  flex-basis: 50px !important;
+  min-height: 50px !important;
+  padding: 0 0 4px !important;
+}
+#set-veil .settings-panel .panel-head h2 { width: min(42%, 136px) !important; }
+#set-veil .settings-panel .panel-body.settings-lite {
+  justify-content: flex-start !important;
+  gap: 13px !important;
+  padding-top: 18px !important;
+}
+#set-veil .settings-lite-row {
+  grid-template-columns: minmax(78px, 30%) minmax(72px, 1fr) 36px !important;
+}
+#set-veil .settings-lite-row > span {
+  height: 34px !important;
+  filter: brightness(.96) saturate(.86) drop-shadow(0 2px 4px rgba(0,0,0,.65)) !important;
+}
+#set-veil .settings-lite-return {
+  margin-top: auto !important;
+  margin-bottom: clamp(18px, 4cqh, 34px) !important;
+  align-self: center !important;
+  transform: none !important;
+  filter: brightness(.96) saturate(.86) drop-shadow(0 2px 4px rgba(0,0,0,.65)) !important;
+}
+
+#set-veil .settings-lite-return:hover,
+#set-veil .settings-lite-return:focus-visible {
+  transform: translateY(-1px) !important;
+}
+
+@container (max-height: 520px) {
+  #dialog-text {
+    font-size: max(17px, calc(17px * var(--text-scale))) !important;
+    line-height: 1.58 !important;
+  }
+}
+
+/* Death report: use the portrait card as one continuous page. Every line keeps
+   its natural height and the record area scrolls, so long entries can never
+   paint over neighbouring lines on short screens. */
+#death-card {
+  display: flex !important;
+  flex-direction: column !important;
+  width: min(calc(100% - 24px), 941px) !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: calc(100% - 16px) !important;
+  aspect-ratio: 941 / 1672 !important;
+  overflow: hidden !important;
+}
+
+#death-head {
+  flex: 0 0 auto !important;
+}
+
+#death-epitaph {
+  display: none !important;
+}
+
+#death-rows,
+#death-veil #death-rows {
+  display: grid !important;
+  grid-template-rows: none !important;
+  grid-auto-rows: max-content !important;
+  align-content: start !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  width: 100% !important;
+  padding: clamp(10px, 1.8vmin, 22px) clamp(8px, 1.4vw, 18px) !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  overscroll-behavior: contain !important;
+  scrollbar-width: thin !important;
+  scrollbar-color: rgba(151, 129, 96, .42) transparent !important;
+}
+
+#death-rows .death-line {
+  grid-template-columns: clamp(96px, 21%, 138px) minmax(0, 1fr) !important;
+  gap: clamp(12px, 2.4vw, 26px) !important;
+  min-height: 0 !important;
+  height: auto !important;
+  align-items: start !important;
+  padding: clamp(10px, 1.6vmin, 18px) 4px !important;
+}
+
+#death-rows .death-line .dl-k,
+#death-rows .death-label-text {
+  min-width: 0 !important;
+  white-space: nowrap !important;
+}
+
+#death-rows .death-label-text {
+  font-size: clamp(13px, 2vmin, 17px) !important;
+  letter-spacing: .14em !important;
+  color: rgba(212, 194, 159, .94) !important;
+}
+
+#death-rows .death-line .dl-v {
+  min-width: 0 !important;
+  font-size: clamp(14px, 2.1vmin, 18px) !important;
+  line-height: 1.62 !important;
+  overflow-wrap: anywhere !important;
+  word-break: break-word !important;
+}
+
+#death-rows .death-line.death-cause .dl-v {
+  font-size: clamp(16px, 2.5vmin, 22px) !important;
+  line-height: 1.5 !important;
+}
+
+#death-rows .death-line .dl-k img {
+  max-height: clamp(22px, 3vmin, 30px) !important;
+}
+
+#death-rows .death-line.death-detail-line {
+  color: rgba(200, 189, 167, .92) !important;
+}
+
+#death-btns {
+  flex: 0 0 auto !important;
+  margin-top: clamp(12px, 2.2vmin, 26px) !important;
+}
+
+/* Goal messages change through a quiet fade instead of an instant replacement. */
+#goal-hint{
+  transition: opacity .82s ease, transform .82s ease !important;
+}
+
+/* Swap investigation copy immediately; only the newly clicked copy fades in. */
+#goal-hint .scene-float-copy {
+  animation: sceneCopyReveal .42s ease-out both;
+}
+
+@keyframes sceneCopyReveal {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #goal-hint .scene-float-copy { animation: none; }
+}
+
+@media (orientation: portrait) and (max-width: 680px) {
+  #death-card {
+    width: calc(100% - 24px) !important;
+  }
+
+  #death-rows .death-line {
+    grid-template-columns: clamp(84px, 26%, 112px) minmax(0, 1fr) !important;
+    gap: 12px !important;
+  }
+
+  #death-rows .death-label-text {
+    font-size: clamp(14px, 3.6vw, 17px) !important;
+  }
+
+  #death-rows .death-line .dl-v {
+    font-size: clamp(14px, 3.7vw, 18px) !important;
+  }
+
+  #death-rows .death-line.death-cause .dl-v {
+    font-size: clamp(16px, 4.4vw, 21px) !important;
+  }
+}

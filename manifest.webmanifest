@@ -1,0 +1,15 @@
+{
+  "name": "诡味",
+  "short_name": "诡味",
+  "description": "《诡味》规则怪谈叙事解谜游戏",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "background_color": "#030405",
+  "theme_color": "#050507",
+  "icons": [
+    { "src": "assets/images/used/components/034.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "assets/images/used/components/035.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

@@ -1,0 +1,185 @@
+/* ============================================================
+   移动端可用性末层
+   - 刘海 / 圆角屏安全区
+   - 44px 最小触摸目标
+   - 不放大现有美术，只扩展透明命中区域
+   ============================================================ */
+
+:root {
+  --gw-safe-top: env(safe-area-inset-top, 0px);
+  --gw-safe-right: env(safe-area-inset-right, 0px);
+  --gw-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --gw-safe-left: env(safe-area-inset-left, 0px);
+  --gw-touch-target: 44px;
+}
+
+/* 常驻顶栏与对白不进入设备缺口。 */
+#topbar {
+  padding-top: max(clamp(8px, 1.2vh, 14px), calc(var(--gw-safe-top) + 4px)) !important;
+  padding-right: max(clamp(10px, 1.5vw, 22px), calc(var(--gw-safe-right) + 6px)) !important;
+  padding-left: max(clamp(10px, 1.5vw, 22px), calc(var(--gw-safe-left) + 6px)) !important;
+}
+
+#dialog-zone {
+  padding-right: max(2.5%, calc(var(--gw-safe-right) + 8px)) !important;
+  padding-bottom: max(2.25%, calc(var(--gw-safe-bottom) + 6px)) !important;
+  padding-left: max(2.5%, calc(var(--gw-safe-left) + 8px)) !important;
+}
+
+#btn-smell.smell-skill,
+#btn-smell.smell-skill:hover,
+#btn-smell.smell-skill:focus-visible,
+#btn-smell.smell-skill:active,
+#btn-smell.smell-skill.active,
+#btn-smell.smell-skill.active:hover {
+  right: max(12px, 2.2%, calc(var(--gw-safe-right) + 6px)) !important;
+}
+
+#smell-action-hint {
+  right: max(7px, .8%, calc(var(--gw-safe-right) + 4px)) !important;
+}
+
+#goal-hint{
+  max-width: min(76vw, 860px, calc(100dvw - var(--gw-safe-left) - var(--gw-safe-right) - 32px)) !important;
+}
+
+/* 居中的大面板保留现有比例，仅在真实安全区出现时收敛边界。 */
+#phone-shell,
+#set-veil .settings-panel,
+#save-veil .save-panel,
+#clue-detail-panel,
+#death-card,
+#call-card,
+#qte-box {
+  max-width: calc(100dvw - var(--gw-safe-left) - var(--gw-safe-right) - 16px) !important;
+  max-height: calc(100dvh - var(--gw-safe-top) - var(--gw-safe-bottom) - 16px) !important;
+}
+
+#choice-title,
+#choice-timer,
+#choice-opts {
+  max-width: calc(100dvw - var(--gw-safe-left) - var(--gw-safe-right) - 24px) !important;
+}
+
+/* 设置：扩大滑杆的透明输入盒，轨道和菱形滑块仍使用原尺寸。 */
+#set-veil .settings-lite-row {
+  min-height: var(--gw-touch-target) !important;
+}
+
+#set-veil .settings-lite-row input[type="range"] {
+  box-sizing: border-box;
+  height: var(--gw-touch-target) !important;
+  min-height: var(--gw-touch-target) !important;
+  margin-block: 0 !important;
+  background: transparent !important;
+}
+
+/* 札记：在短横屏也不把标签压回 20 多像素。超出时横向滑动。 */
+#phone-shell > #phone-tabs {
+  min-height: var(--gw-touch-target) !important;
+  height: max(var(--gw-touch-target), 6.45%) !important;
+  grid-auto-columns: minmax(var(--gw-touch-target), 1fr) !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: none;
+  touch-action: pan-x;
+}
+
+#phone-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+#phone-tabs .ptab,
+#phone-tabs #phone-close{
+  min-width: var(--gw-touch-target) !important;
+  min-height: var(--gw-touch-target) !important;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 原有气味标签被减法界面隐藏；长按时只显示数字进度，不常驻标签。 */
+#stage.smelling .smell-orb.deep-charging + .smell-tag,
+#stage.smelling .smell-orb.scatter-charging + .smell-tag {
+  display: block !important;
+  pointer-events: none !important;
+}
+
+#stage.smelling .smell-orb,
+#stage.smelling .smell-tag.sensor-ready,
+#qte-veil.qte-chase-mode .qte-chase-node,
+#qte-shake-start,
+.qte-action-btn,
+.choice-btn,
+.call-btn,
+.fullveil button.veil-continue,
+#smell-tutorial-ok,
+#dialog-auto-toggle {
+  min-width: var(--gw-touch-target);
+  min-height: var(--gw-touch-target);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/*
+ * 小型文字 / 图标按钮使用透明伪元素扩展命中区。
+ * 伪元素属于原按钮，点击仍由原按钮处理，不会改变图片与文字大小。
+ */
+@media (any-pointer: coarse), (max-width: 900px), (max-height: 620px) {
+
+  #btn-phone::before,
+  #btn-menu-in::after,
+  #dialog-next::before,
+  #qte-chase-restart::before,
+  .settings-lite-return::before,
+  .gh-collapse::before,
+  #board-gate-toggle::before{
+    content: "";
+    position: absolute;
+    z-index: 3;
+    top: 50%;
+    left: 50%;
+    width: max(100%, var(--gw-touch-target));
+    height: max(100%, var(--gw-touch-target));
+    transform: translate(-50%, -50%);
+    border: 0;
+    background: transparent;
+    pointer-events: auto;
+  }
+
+  /* 调查标记保持原坐标与原图大小，透明点击面以标记中心扩展。 */
+  button.hotspot::before {
+    content: "";
+    position: absolute;
+    z-index: 2;
+    top: 50%;
+    left: 50%;
+    width: max(100%, var(--gw-touch-target));
+    height: max(100%, var(--gw-touch-target));
+    transform: translate(-50%, -50%);
+    border: 0;
+    background: transparent;
+    pointer-events: auto;
+  }
+
+  #qte-chase-restart {
+    min-height: var(--gw-touch-target) !important;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  #topbar {
+    padding-top: max(6px, calc(var(--gw-safe-top) + 3px)) !important;
+  }
+
+  #dialog-zone {
+    padding-right: max(1.8%, calc(var(--gw-safe-right) + 6px)) !important;
+    padding-bottom: max(5px, calc(var(--gw-safe-bottom) + 4px)) !important;
+    padding-left: max(1.8%, calc(var(--gw-safe-left) + 6px)) !important;
+  }
+
+  #phone-shell > #phone-tabs {
+    min-height: var(--gw-touch-target) !important;
+    height: var(--gw-touch-target) !important;
+  }
+}
