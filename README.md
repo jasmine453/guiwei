@@ -2,7 +2,7 @@
 
 一款中式悬疑恐怖题材的文字冒险 H5 游戏。
 
-**在线游玩:** https://github.com/ 仓库 Pages 页面(见仓库 About 区域的 Pages 链接)
+**在线游玩:** https://jasmine453.github.io/guiwei/
 
 ## 技术说明
 
